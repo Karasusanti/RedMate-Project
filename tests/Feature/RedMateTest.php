@@ -27,7 +27,7 @@ class RedMateTest extends TestCase
 
     public function test_public_and_guest_can_read_seven_materi_but_cannot_access_role_routes(): void
     {
-        $this->get(route('home'))->assertOk()->assertSee('Pelajari 7 Materi');
+        $this->get(route('home'))->assertOk()->assertSee('Alur penggunaan per peran');
         $this->get(route('materi.index'))->assertOk()->assertSee('7 Materi Kepalangmerahan')->assertSee('Gerakan Kepalangmerahan');
 
         $guest = User::where('role', 'guest')->firstOrFail();

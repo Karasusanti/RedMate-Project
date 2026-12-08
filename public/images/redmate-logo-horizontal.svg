@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 536 136" width="536" height="136" role="img" aria-label="RedMate Logo">
+  <g transform="translate(8, 8)">
+    <!-- Human-figure "R" lettermark (Bold, Crimson Red #D32F2F) -->
+    <g fill="#D32F2F">
+      <!-- Head: solid circle floating above -->
+      <circle cx="48" cy="14" r="12.5"/>
+      <!-- Upper embracing arm/shoulder -->
+      <path d="M 14 36 L 52 36 C 74 36, 86 48, 86 64 C 86 73, 81 82, 72 88 C 76 78, 76 67, 68 58 C 61 50, 48 49, 32 49 C 21 49, 14 44, 14 36 Z"/>
+      <!-- Lower stem + bowl + diagonal leg of "R" -->
+      <path d="M 14 54 C 19 60, 26 62, 32 62 L 32 76 C 46 76, 56 71, 63 63 C 66 72, 62 81, 52 86 L 84 114 L 62 114 L 38 89 L 32 89 L 32 114 L 14 114 Z"/>
+    </g>
+
+    <!-- "ED" (Bold Rounded Geometric Sans, Crimson Red #D32F2F) -->
+    <g fill="none" stroke="#D32F2F" stroke-width="13" stroke-linecap="round" stroke-linejoin="round">
+      <!-- E -->
+      <path d="M 140 60.5 L 106 60.5 L 106 107.5 L 140 107.5"/>
+      <path d="M 106 84 L 134 84"/>
+      <!-- D -->
+      <path d="M 166 60.5 L 184 60.5 C 202 60.5, 212 70, 212 84 C 212 98, 202 107.5, 184 107.5 L 166 107.5 Z"/>
+    </g>
+
+    <!-- "MATE" (Bold Rounded Geometric Sans, Amber Yellow #FBC02D) -->
+    <g fill="none" stroke="#FBC02D" stroke-width="13" stroke-linecap="round" stroke-linejoin="round">
+      <!-- M -->
+      <path d="M 240 107.5 L 240 60.5 L 268 92 L 296 60.5 L 296 107.5"/>
+      <!-- A -->
+      <path d="M 322 107.5 L 345 60.5 L 368 107.5"/>
+      <path d="M 330 92 L 360 92"/>
+      <!-- T -->
+      <path d="M 388 60.5 L 432 60.5"/>
+      <path d="M 410 60.5 L 410 107.5"/>
+      <!-- E -->
+      <path d="M 494 60.5 L 460 60.5 L 460 107.5 L 494 107.5"/>
+      <path d="M 460 84 L 488 84"/>
+    </g>
+  </g>
+</svg>

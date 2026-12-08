@@ -35,7 +35,6 @@
     <div class="px-4 h-16 flex items-center justify-between gap-4">
         <a href="{{ route('home') }}" class="inline-flex items-center gap-2 rounded-lg px-1 py-1" aria-label="RedMate Beranda">
             <x-logo />
-            <span class="text-xs font-medium text-slate-500 border-l border-slate-200 pl-2">Lintas Jenjang</span>
         </a>
 
         <button
@@ -94,12 +93,9 @@
     {{-- Brand Header --}}
     <div class="h-16 px-3 flex items-center gap-3 border-b border-slate-900/10 shrink-0">
         <a href="{{ route('home') }}" class="flex items-center gap-2.5 min-w-0" aria-label="RedMate Beranda">
-            <span class="w-8 h-8 rounded-lg bg-[#D32F2F] text-white font-display font-semibold text-sm flex items-center justify-center shrink-0">
-                R
-            </span>
+            <img src="{{ asset('images/redmate-logo-icon.svg') }}" alt="RedMate" class="w-8 h-8 rounded-lg shrink-0 object-contain">
             <span class="opacity-0 group-hover/nav:opacity-100 group-focus-within/nav:opacity-100 transition-opacity duration-150 whitespace-nowrap">
                 <span class="block font-display text-sm font-semibold text-[#1E293B] leading-tight">RedMate</span>
-                <span class="block text-[11px] text-slate-500">Lintas Jenjang PMR</span>
             </span>
         </a>
     </div>

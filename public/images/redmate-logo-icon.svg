@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 132 132" width="132" height="132" role="img" aria-label="RedMate Icon">
+  <g transform="translate(16, 8)" fill="#D32F2F">
+    <!-- Head: solid circle floating above -->
+    <circle cx="48" cy="14" r="12.5"/>
+    <!-- Upper embracing arm/shoulder -->
+    <path d="M 14 36 L 52 36 C 74 36, 86 48, 86 64 C 86 73, 81 82, 72 88 C 76 78, 76 67, 68 58 C 61 50, 48 49, 32 49 C 21 49, 14 44, 14 36 Z"/>
+    <!-- Lower stem + bowl + diagonal leg of "R" -->
+    <path d="M 14 54 C 19 60, 26 62, 32 62 L 32 76 C 46 76, 56 71, 63 63 C 66 72, 62 81, 52 86 L 84 114 L 62 114 L 38 89 L 32 89 L 32 114 L 14 114 Z"/>
+  </g>
+</svg>
