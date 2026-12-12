@@ -4,21 +4,21 @@
 
 @section('content')
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-slate-900/10">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-[#EAE6DF]">
         <div>
-            <a href="{{ route('coach.quizzes.show', $quiz) }}" class="text-sm text-slate-600 hover:text-[#1E293B] underline underline-offset-4">Kembali ke Paket Quiz</a>
+            <a href="{{ route('coach.quizzes.show', $quiz) }}" class="text-sm text-[#6B6560] hover:text-[#262322] underline underline-offset-4">Kembali ke Quiz</a>
             <div class="flex items-center gap-3 mt-2">
-                <h1 class="font-display text-2xl sm:text-3xl font-semibold text-[#1E293B]">Live Monitor: {{ $quiz->title }}</h1>
+                <h1 class="font-display text-2xl sm:text-3xl font-medium text-[#262322]">Live Monitor: {{ $quiz->title }}</h1>
                 @if($quiz->session_status === 'ongoing')
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-800 text-xs font-medium">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-800 text-xs font-semibold">
                         <span class="w-2 h-2 rounded-full bg-emerald-600 animate-pulse" aria-hidden="true"></span>
                         <span>Berlangsung</span>
                     </span>
                 @endif
             </div>
-            <p class="text-sm text-slate-600 mt-1 tabular-nums">
-                Token: <strong class="text-[#B71C1C]">{{ $quiz->token_code }}</strong> &middot;
-                Pembaruan otomatis setiap 3 detik (<span id="last-sync">menunggu...</span>)
+            <p class="text-sm text-[#6B6560] mt-1 tabular-nums">
+                Token: <strong class="text-[#C81E1E]">{{ $quiz->token_code }}</strong> &middot;
+                Pembaruan tiap 3 detik (<span id="last-sync">menunggu...</span>)
             </p>
         </div>
 
@@ -26,64 +26,64 @@
             @csrf
             @method('PATCH')
             <label for="session_status" class="visually-hidden">Ubah status sesi</label>
-            <select id="session_status" name="session_status" class="min-h-10 px-3 rounded-xl border border-slate-300 text-sm bg-white">
+            <select id="session_status" name="session_status" class="min-h-10 px-3 rounded-xl border border-[#EAE6DF] text-sm text-[#262322] bg-white">
                 @foreach(\App\Models\Quiz::sessionStatusOptions() as $val => $lbl)
                     <option value="{{ $val }}" @selected($quiz->session_status === $val)>{{ $lbl }}</option>
                 @endforeach
             </select>
-            <button type="submit" class="min-h-10 px-4 rounded-xl bg-[#1E293B] text-white text-sm font-medium">Simpan Status</button>
+            <button type="submit" class="min-h-10 px-4 rounded-xl bg-[#262322] hover:bg-[#3A3533] text-white text-sm font-semibold">Simpan</button>
         </form>
     </div>
 
     {{-- Live Summary Stats --}}
     <div class="grid grid-cols-3 gap-4">
-        <div class="bg-white rounded-2xl border border-slate-900/10 p-5">
-            <p class="text-xs text-slate-500">Total peserta</p>
-            <p id="stat-total" class="font-display text-2xl font-semibold text-[#1E293B] tabular-nums mt-1">{{ $quiz->attempts->count() }}</p>
+        <div class="bg-white rounded-2xl border border-[#EAE6DF] p-5">
+            <p class="text-xs text-[#6B6560]">Peserta</p>
+            <p id="stat-total" class="font-display text-2xl font-medium text-[#262322] tabular-nums mt-1">{{ $quiz->attempts->count() }}</p>
         </div>
-        <div class="bg-white rounded-2xl border border-slate-900/10 p-5">
-            <p class="text-xs text-slate-500">Sedang mengerjakan</p>
-            <p id="stat-progress" class="font-display text-2xl font-semibold text-amber-700 tabular-nums mt-1">{{ $quiz->attempts->where('status', 'in_progress')->count() }}</p>
+        <div class="bg-white rounded-2xl border border-[#EAE6DF] p-5">
+            <p class="text-xs text-[#6B6560]">Mengerjakan</p>
+            <p id="stat-progress" class="font-display text-2xl font-medium text-amber-700 tabular-nums mt-1">{{ $quiz->attempts->where('status', 'in_progress')->count() }}</p>
         </div>
-        <div class="bg-white rounded-2xl border border-slate-900/10 p-5">
-            <p class="text-xs text-slate-500">Selesai mengumpulkan</p>
-            <p id="stat-completed" class="font-display text-2xl font-semibold text-emerald-700 tabular-nums mt-1">{{ $quiz->attempts->whereIn('status', ['completed', 'timed_out'])->count() }}</p>
+        <div class="bg-white rounded-2xl border border-[#EAE6DF] p-5">
+            <p class="text-xs text-[#6B6560]">Selesai</p>
+            <p id="stat-completed" class="font-display text-2xl font-medium text-emerald-700 tabular-nums mt-1">{{ $quiz->attempts->whereIn('status', ['completed', 'timed_out'])->count() }}</p>
         </div>
     </div>
 
-    <div class="bg-white rounded-2xl border border-slate-900/10 p-6">
+    <div class="bg-white rounded-2xl border border-[#EAE6DF] p-6">
         <div tabindex="0" role="region" aria-labelledby="monitor-table-caption" class="table-wrapper">
             <table class="w-full text-left border-collapse text-sm">
-                <caption id="monitor-table-caption" class="text-left font-display text-base font-semibold text-[#1E293B] pb-4">Progres peserta real-time</caption>
+                <caption id="monitor-table-caption" class="text-left font-display text-base font-medium text-[#262322] pb-4">Progres peserta</caption>
                 <thead>
-                    <tr class="border-b border-slate-900/10 text-xs text-slate-500">
-                        <th scope="col" class="py-3 pr-4 font-medium">Nama murid</th>
-                        <th scope="col" class="py-3 pr-4 font-medium">Status</th>
-                        <th scope="col" class="py-3 pr-4 font-medium text-right">Soal terjawab</th>
-                        <th scope="col" class="py-3 pr-4 font-medium text-right">Skor sementara</th>
-                        <th scope="col" class="py-3 pr-4 font-medium">Mulai</th>
-                        <th scope="col" class="py-3 font-medium">Selesai</th>
+                    <tr class="border-b border-[#EAE6DF] text-xs text-[#6B6560]">
+                        <th scope="col" class="py-3 pr-4 font-semibold">Nama</th>
+                        <th scope="col" class="py-3 pr-4 font-semibold">Status</th>
+                        <th scope="col" class="py-3 pr-4 font-semibold text-right">Terjawab</th>
+                        <th scope="col" class="py-3 pr-4 font-semibold text-right">Skor</th>
+                        <th scope="col" class="py-3 pr-4 font-semibold">Mulai</th>
+                        <th scope="col" class="py-3 font-semibold">Selesai</th>
                     </tr>
                 </thead>
-                <tbody id="monitor-tbody" class="divide-y divide-slate-900/5">
+                <tbody id="monitor-tbody" class="divide-y divide-[#EAE6DF]">
                     @php $qTotal = $quiz->questions->count(); @endphp
                     @forelse($quiz->attempts as $att)
                         @php $isDone = in_array($att->status, ['completed', 'timed_out'], true); @endphp
                         <tr>
-                            <th scope="row" class="py-3 pr-4 font-medium text-[#1E293B]">{{ $att->user?->displayName() ?? '-' }}</th>
+                            <th scope="row" class="py-3 pr-4 font-medium text-[#262322]">{{ $att->user?->displayName() ?? '-' }}</th>
                             <td class="py-3 pr-4">
-                                <span class="inline-block px-2 py-0.5 rounded text-xs font-medium {{ $isDone ? 'bg-emerald-50 text-emerald-800' : 'bg-amber-50 text-amber-800' }}">
+                                <span class="inline-block px-2 py-0.5 rounded text-xs font-semibold {{ $isDone ? 'bg-emerald-50 text-emerald-800' : 'bg-amber-50 text-amber-800' }}">
                                     {{ $att->statusLabel() }}
                                 </span>
                             </td>
-                            <td class="py-3 pr-4 text-right tabular-nums text-slate-700">{{ $att->answered_count }}/{{ $qTotal }}</td>
-                            <td class="py-3 pr-4 text-right font-semibold tabular-nums text-[#1E293B]">{{ $att->total_score }}</td>
-                            <td class="py-3 pr-4 text-xs tabular-nums text-slate-500">{{ $att->started_at?->format('H:i:s') }}</td>
-                            <td class="py-3 text-xs tabular-nums text-slate-500">{{ $att->finished_at?->format('H:i:s') ?? '-' }}</td>
+                            <td class="py-3 pr-4 text-right tabular-nums text-[#262322]">{{ $att->answered_count }}/{{ $qTotal }}</td>
+                            <td class="py-3 pr-4 text-right font-semibold tabular-nums text-[#262322]">{{ $att->total_score }}</td>
+                            <td class="py-3 pr-4 text-xs tabular-nums text-[#6B6560]">{{ $att->started_at?->format('H:i:s') }}</td>
+                            <td class="py-3 text-xs tabular-nums text-[#6B6560]">{{ $att->finished_at?->format('H:i:s') ?? '-' }}</td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="py-8 text-center text-slate-500">Belum ada murid yang bergabung ke sesi ini.</td>
+                            <td colspan="6" class="py-8 text-center text-[#6B6560]">Belum ada peserta.</td>
                         </tr>
                     @endforelse
                 </tbody>

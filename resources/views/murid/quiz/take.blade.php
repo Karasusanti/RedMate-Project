@@ -8,34 +8,34 @@
 @endphp
 <div class="w-full max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
     {{-- Header Status & Timer --}}
-    <div class="bg-white rounded-2xl border border-slate-900/10 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 sticky top-20 lg:top-4 z-30 shadow-sm min-w-0">
+    <div class="bg-white rounded-2xl border border-[#EAE6DF] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 sticky top-20 lg:top-4 z-30 shadow-sm min-w-0">
         <div class="min-w-0 flex-1">
-            <p class="text-xs font-medium text-[#B71C1C] tabular-nums">Token {{ $attempt->quiz->token_code }}</p>
-            <h1 class="font-display text-lg sm:text-xl font-semibold text-[#1E293B] break-words [overflow-wrap:anywhere]">{{ $attempt->quiz->title }}</h1>
+            <p class="text-xs font-semibold text-[#C81E1E] tabular-nums">Token {{ $attempt->quiz->token_code }}</p>
+            <h1 class="font-display text-lg sm:text-xl font-medium text-[#262322] break-words [overflow-wrap:anywhere]">{{ $attempt->quiz->title }}</h1>
         </div>
 
         <div class="flex items-center justify-between sm:justify-end gap-4 shrink-0">
             <div class="text-left sm:text-right">
-                <p class="text-xs text-slate-500">Terjawab</p>
-                <p class="text-sm font-semibold text-[#1E293B] tabular-nums">
+                <p class="text-xs text-[#6B6560]">Terjawab</p>
+                <p class="text-sm font-semibold text-[#262322] tabular-nums">
                     <span id="answered-count">{{ $attempt->answered_count }}</span>/{{ $attempt->quiz->questions->count() }}
                 </p>
             </div>
-            <div class="px-3.5 py-2 rounded-xl bg-red-50 border border-red-200 text-right shrink-0">
-                <p class="text-[11px] text-[#B71C1C]">Sisa waktu</p>
-                <p id="quiz-timer" class="font-display text-lg font-semibold text-[#B71C1C] tabular-nums" data-seconds="{{ $remainingSeconds }}">--:--</p>
+            <div class="px-3.5 py-2 rounded-xl bg-[#C81E1E]/5 border border-[#C81E1E]/20 text-right shrink-0">
+                <p class="text-[11px] text-[#C81E1E]">Sisa waktu</p>
+                <p id="quiz-timer" class="font-display text-lg font-medium text-[#C81E1E] tabular-nums" data-seconds="{{ $remainingSeconds }}">--:--</p>
             </div>
         </div>
     </div>
 
-    <div id="save-status" role="status" class="text-xs text-slate-500 px-1 break-words">{{ $attemptFinished ? 'Ujian ini sudah dikumpulkan.' : 'Pilih jawaban pada setiap soal. Jawaban tersimpan otomatis.' }}</div>
+    <div id="save-status" role="status" class="text-xs text-[#6B6560] px-1 break-words">{{ $attemptFinished ? 'Quiz ini sudah dikumpulkan.' : 'Pilih jawaban pada setiap soal. Tersimpan otomatis.' }}</div>
 
     {{-- Daftar Soal --}}
     <div class="space-y-5 min-w-0">
         @foreach($attempt->quiz->questions as $idx => $question)
-            <article class="bg-white rounded-2xl border border-slate-900/10 p-5 sm:p-6 space-y-4 overflow-hidden min-w-0 w-full">
-                <h2 id="question-title-{{ $question->id }}" class="font-display text-base font-semibold text-[#1E293B] leading-relaxed break-words [overflow-wrap:anywhere]">
-                    <span class="text-[#B71C1C] tabular-nums mr-1.5">{{ $idx + 1 }}.</span>
+            <article class="bg-white rounded-2xl border border-[#EAE6DF] p-5 sm:p-6 space-y-4 overflow-hidden min-w-0 w-full">
+                <h2 id="question-title-{{ $question->id }}" class="font-display text-base font-medium text-[#262322] leading-relaxed break-words [overflow-wrap:anywhere]">
+                    <span class="text-[#C81E1E] tabular-nums mr-1.5">{{ $idx + 1 }}.</span>
                     {{ $question->question_text }}
                 </h2>
 
@@ -45,7 +45,7 @@
                             ? $question->question_image
                             : asset('storage/' . ltrim($question->question_image, '/'));
                     @endphp
-                    <div class="rounded-xl border border-slate-900/10 bg-[#F8FAFC] p-2 overflow-hidden">
+                    <div class="rounded-xl border border-[#EAE6DF] bg-[#FAF8F5] p-2 overflow-hidden">
                         <img
                             src="{{ $imageSrc }}"
                             alt="Ilustrasi soal {{ $idx + 1 }}"
@@ -61,7 +61,7 @@
                             @php $checked = ($answersMap[$question->id] ?? null) === $letter; @endphp
                             <label
                                 for="opt-{{ $question->id }}-{{ $letter }}"
-                                class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-900/15 hover:bg-slate-50 cursor-pointer rm-transition has-[:checked]:border-[#D32F2F] has-[:checked]:bg-red-50/50 w-full min-w-0 overflow-hidden"
+                                class="flex items-start gap-3 p-3.5 rounded-xl border border-[#EAE6DF] hover:bg-[#FAF8F5] cursor-pointer rm-transition has-[:checked]:border-[#C81E1E] has-[:checked]:bg-[#C81E1E]/5 w-full min-w-0 overflow-hidden"
                             >
                                 <input
                                     type="radio"
@@ -73,7 +73,7 @@
                                     @checked($checked)
                                     @disabled($attemptFinished)
                                 >
-                                <span class="text-sm text-[#1E293B] leading-relaxed min-w-0 flex-1 break-words [overflow-wrap:anywhere]">
+                                <span class="text-sm text-[#262322] leading-relaxed min-w-0 flex-1 break-words [overflow-wrap:anywhere]">
                                     <strong class="font-semibold mr-1">{{ $letter }}.</strong>
                                     {{ $optionText }}
                                 </span>
@@ -87,8 +87,8 @@
 
     <form id="submit-quiz-form" action="{{ route('student.quizzes.submit', $attempt) }}" method="POST" class="flex flex-wrap items-center justify-end pt-2">
         @csrf
-        <button type="submit" class="w-full sm:w-auto min-h-12 px-6 rounded-xl bg-[#D32F2F] hover:bg-[#B71C1C] text-white text-sm font-medium rm-transition rm-btn rm-heartbeat" @disabled($attemptFinished)>
-            Selesaikan &amp; Kumpulkan Ujian
+        <button type="submit" class="w-full sm:w-auto min-h-12 px-6 rounded-xl bg-[#C81E1E] hover:bg-[#B91C1C] text-white text-sm font-semibold rm-transition rm-btn rm-heartbeat" @disabled($attemptFinished)>
+            Kumpulkan
         </button>
     </form>
 </div>
