@@ -3,6 +3,9 @@
 @section('title', 'Pengerjaan Quiz')
 
 @section('content')
+@php
+    $attemptFinished = in_array($attempt->status, ['completed', 'timed_out'], true) || $attempt->finished_at !== null;
+@endphp
 <div class="w-full max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
     {{-- Header Status & Timer --}}
     <div class="bg-white rounded-2xl border border-slate-900/10 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 sticky top-20 lg:top-4 z-30 shadow-sm min-w-0">
@@ -25,7 +28,7 @@
         </div>
     </div>
 
-    <div id="save-status" role="status" class="text-xs text-slate-500 px-1 break-words">Pilih jawaban pada setiap soal. Jawaban tersimpan otomatis.</div>
+    <div id="save-status" role="status" class="text-xs text-slate-500 px-1 break-words">{{ $attemptFinished ? 'Ujian ini sudah dikumpulkan.' : 'Pilih jawaban pada setiap soal. Jawaban tersimpan otomatis.' }}</div>
 
     {{-- Daftar Soal --}}
     <div class="space-y-5 min-w-0">
@@ -68,6 +71,7 @@
                                     data-question="{{ $question->id }}"
                                     class="mt-1 w-4 h-4 shrink-0 accent-[#D32F2F] quiz-option-input"
                                     @checked($checked)
+                                    @disabled($attemptFinished)
                                 >
                                 <span class="text-sm text-[#1E293B] leading-relaxed min-w-0 flex-1 break-words [overflow-wrap:anywhere]">
                                     <strong class="font-semibold mr-1">{{ $letter }}.</strong>
@@ -83,7 +87,7 @@
 
     <form id="submit-quiz-form" action="{{ route('student.quizzes.submit', $attempt) }}" method="POST" class="flex flex-wrap items-center justify-end pt-2">
         @csrf
-        <button type="submit" class="w-full sm:w-auto min-h-12 px-6 rounded-xl bg-[#D32F2F] hover:bg-[#B71C1C] text-white text-sm font-medium rm-transition rm-btn rm-heartbeat">
+        <button type="submit" class="w-full sm:w-auto min-h-12 px-6 rounded-xl bg-[#D32F2F] hover:bg-[#B71C1C] text-white text-sm font-medium rm-transition rm-btn rm-heartbeat" @disabled($attemptFinished)>
             Selesaikan &amp; Kumpulkan Ujian
         </button>
     </form>
@@ -92,6 +96,16 @@
 
 @push('scripts')
 <script>
+window.addEventListener('pageshow', (event) => {
+    if (event.persisted) {
+        window.location.reload();
+    }
+});
+
+window.addEventListener('popstate', () => {
+    window.location.reload();
+});
+
 document.addEventListener('DOMContentLoaded', () => {
     const csrf = document.querySelector('meta[name="csrf-token"]')?.content;
     const statusEl = document.getElementById('save-status');
@@ -99,6 +113,15 @@ document.addEventListener('DOMContentLoaded', () => {
     const timerEl = document.getElementById('quiz-timer');
     const submitForm = document.getElementById('submit-quiz-form');
     const answerUrl = @json(route('student.quizzes.answer', $attempt));
+    const attemptFinished = @json($attemptFinished);
+
+    if (attemptFinished) {
+        document.querySelectorAll('.quiz-option-input, #submit-quiz-form button').forEach((input) => {
+            input.disabled = true;
+        });
+
+        return;
+    }
 
     document.querySelectorAll('.quiz-option-input').forEach((input) => {
         input.addEventListener('change', async () => {

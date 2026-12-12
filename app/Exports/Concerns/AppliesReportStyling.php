@@ -22,11 +22,11 @@ trait AppliesReportStyling
                 'font' => [
                     'bold' => true,
                     'size' => 11,
-                    'color' => ['rgb' => '1E293B'],
+                    'color' => ['rgb' => '000000'],
                 ],
                 'fill' => [
                     'fillType' => Fill::FILL_SOLID,
-                    'startColor' => ['rgb' => 'E2E8F0'],
+                    'startColor' => ['rgb' => 'D3D3D3'],
                 ],
                 'alignment' => [
                     'horizontal' => Alignment::HORIZONTAL_CENTER,

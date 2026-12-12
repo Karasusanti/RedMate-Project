@@ -6,21 +6,21 @@
 
 @theme {
     /* Typography */
-    --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
-    --font-display: 'Poppins', 'Inter', ui-sans-serif, system-ui, sans-serif;
+    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
+    --font-display: 'Lora', Georgia, serif;
 
-    /* Brand & Surface Palette */
-    --color-crimson: #D32F2F;
-    --color-crimson-dark: #B71C1C;
+    /* Warm Editorial Brand & Surface Palette */
+    --color-crimson: #C81E1E;
+    --color-crimson-dark: #B91C1C;
     --color-crimson-soft: #FEF2F2;
     --color-amberbrand: #FBC02D;
     --color-amberbrand-dark: #F9A825;
     --color-amberbrand-soft: #FFFBEB;
-    --color-ink: #1E293B;
-    --color-ink-muted: #64748B;
-    --color-surface: #F8FAFC;
+    --color-ink: #262322;
+    --color-ink-muted: #6B6560;
+    --color-surface: #FAF8F5;
     --color-surface-card: #FFFFFF;
-    --color-border-subtle: rgba(30, 41, 59, 0.1);
+    --color-border-subtle: #EAE6DF;
 
     /* Radius Tokens */
     --radius-card: 1rem;
@@ -43,7 +43,8 @@
 
     h1, h2, h3, .font-display {
         font-family: var(--font-display);
-        letter-spacing: -0.015em;
+        font-weight: 500;
+        letter-spacing: -0.01em;
     }
 
     :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
@@ -125,27 +126,27 @@ dialog::backdrop {
     transform: scale(0.98);
 }
 
-/* Subtle editorial heartbeat for 2-4 crucial CTAs (max 1 per section) */
+/* Subtle editorial heartbeat for crucial CTAs */
 @keyframes rm-heartbeat {
     0%, 100% {
         transform: scale(1);
-        box-shadow: 0 0 0 0 rgba(211, 47, 47, 0);
+        box-shadow: 0 0 0 0 rgba(200, 30, 30, 0);
     }
     12% {
         transform: scale(1.025);
-        box-shadow: 0 0 0 4px rgba(211, 47, 47, 0.16);
+        box-shadow: 0 0 0 4px rgba(200, 30, 30, 0.16);
     }
     24% {
         transform: scale(1);
-        box-shadow: 0 0 0 0 rgba(211, 47, 47, 0);
+        box-shadow: 0 0 0 0 rgba(200, 30, 30, 0);
     }
     36% {
         transform: scale(1.018);
-        box-shadow: 0 0 0 6px rgba(211, 47, 47, 0.1);
+        box-shadow: 0 0 0 6px rgba(200, 30, 30, 0.1);
     }
     52% {
         transform: scale(1);
-        box-shadow: 0 0 0 0 rgba(211, 47, 47, 0);
+        box-shadow: 0 0 0 0 rgba(200, 30, 30, 0);
     }
 }
 

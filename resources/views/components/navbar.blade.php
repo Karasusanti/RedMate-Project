@@ -92,12 +92,20 @@
     class="hidden lg:flex fixed inset-y-0 left-0 z-40 w-[3.5rem] hover:w-60 focus-within:w-60 group/nav flex-col bg-white border-r border-slate-900/10 transition-[width] duration-200 ease-out overflow-hidden"
 >
     {{-- Brand Header --}}
-    <div class="h-16 px-3 flex items-center gap-3 border-b border-slate-900/10 shrink-0">
-        <a href="{{ route('home') }}" class="flex items-center gap-2.5 min-w-0" aria-label="RedMate Beranda">
-            <img src="{{ asset('images/redmate-logo-icon.svg') }}" alt="RedMate" class="w-8 h-8 rounded-lg shrink-0 object-contain">
-            <span class="opacity-0 group-hover/nav:opacity-100 group-focus-within/nav:opacity-100 transition-opacity duration-150 whitespace-nowrap">
-                <span class="block font-display text-sm font-semibold text-[#1E293B] leading-tight">RedMate</span>
-            </span>
+    <div class="h-16 px-3 flex items-center justify-center border-b border-slate-900/10 shrink-0">
+        <a href="{{ route('home') }}" class="relative flex h-8 w-full items-center justify-center" aria-label="RedMate Beranda">
+            <img
+                src="{{ asset('images/redmate-logo-icon.svg') }}"
+                alt=""
+                aria-hidden="true"
+                class="absolute left-1/2 top-1/2 h-8 w-8 -translate-x-1/2 -translate-y-1/2 object-contain transition-opacity duration-200 group-hover/nav:opacity-0 group-focus-within/nav:opacity-0"
+            >
+            <img
+                src="{{ asset('images/redmate-logo-horizontal.svg') }}"
+                alt=""
+                aria-hidden="true"
+                class="absolute left-0 top-1/2 h-8 w-auto max-w-full -translate-y-1/2 object-contain opacity-0 transition-opacity duration-200 group-hover/nav:opacity-100 group-focus-within/nav:opacity-100"
+            >
         </a>
     </div>
 

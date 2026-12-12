@@ -7,10 +7,10 @@
         body { font-family: DejaVu Sans, sans-serif; font-size: 11px; color: #1E293B; margin: 24px; }
         .header { border-left: 4px solid #D32F2F; padding-left: 12px; margin-bottom: 18px; }
         .header h1 { font-size: 16px; margin: 0 0 4px 0; color: #1E293B; }
-        .header p { font-size: 10px; margin: 0; color: #64748B; }
+        .header p { font-size: 10px; margin: 0; color: #3e4651; }
         table { width: 100%; border-collapse: collapse; margin-top: 12px; }
         th, td { border: 1px solid #CBD5E1; padding: 6px 8px; text-align: left; }
-        th { background: #F8FAFC; font-size: 10px; text-transform: uppercase; color: #475569; }
+        th { background: #F8FAFC; font-size: 10px; text-transform: uppercase; color: #797979; }
         .num { text-align: right; }
     </style>
 </head>

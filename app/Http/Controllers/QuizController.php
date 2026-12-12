@@ -9,6 +9,7 @@ use App\Models\QuizAnswer;
 use App\Models\QuizAttempt;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Response;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -245,14 +246,16 @@ class QuizController extends Controller
         return redirect()->route('student.quizzes.take', $attempt);
     }
 
-    public function take(Request $request, QuizAttempt $attempt): View|RedirectResponse
+    public function take(Request $request, QuizAttempt $attempt): View|RedirectResponse|Response
     {
         if ($attempt->user_id !== $request->user()->id) {
             abort(403);
         }
 
-        if (in_array($attempt->status, ['completed', 'timed_out'], true)) {
-            return redirect()->route('student.quizzes.result', $attempt);
+        if ($this->attemptIsFinished($attempt)) {
+            return redirect()->route('student.quizzes.result', $attempt)
+                ->with('warning', 'Ujian sudah dikumpulkan.')
+                ->withHeaders($this->quizAttemptNoCacheHeaders());
         }
 
         $attempt->load(['quiz.questions', 'answers']);
@@ -261,7 +264,9 @@ class QuizController extends Controller
         $deadline = $startedAt->copy()->addMinutes($attempt->quiz->duration_minutes);
         $remainingSeconds = max(0, (int) now()->diffInSeconds($deadline, false));
 
-        return view('murid.quiz.take', compact('attempt', 'answersMap', 'remainingSeconds'));
+        return response()
+            ->view('murid.quiz.take', compact('attempt', 'answersMap', 'remainingSeconds'))
+            ->withHeaders($this->quizAttemptNoCacheHeaders());
     }
 
     public function saveAnswer(Request $request, QuizAttempt $attempt): JsonResponse
@@ -270,7 +275,11 @@ class QuizController extends Controller
             return response()->json(['message' => 'Forbidden'], 403);
         }
 
-        if (in_array($attempt->status, ['completed', 'timed_out'], true) || $attempt->quiz->session_status === 'completed') {
+        if ($this->attemptIsFinished($attempt)) {
+            return response()->json(['message' => 'Ujian sudah dikumpulkan.'], 403);
+        }
+
+        if ($attempt->quiz->session_status === 'completed') {
             return response()->json(['message' => 'Sesi ujian telah berakhir.'], 422);
         }
 
@@ -291,9 +300,17 @@ class QuizController extends Controller
         $isCorrect = $selectedOption === strtoupper($question->correct_answer);
 
         $result = DB::transaction(function () use ($attempt, $question, $selectedOption, $isCorrect) {
+            $lockedAttempt = QuizAttempt::query()
+                ->lockForUpdate()
+                ->findOrFail($attempt->id);
+
+            if ($this->attemptIsFinished($lockedAttempt)) {
+                return null;
+            }
+
             QuizAnswer::updateOrCreate(
                 [
-                    'attempt_id' => $attempt->id,
+                    'attempt_id' => $lockedAttempt->id,
                     'question_id' => $question->id,
                 ],
                 [
@@ -303,20 +320,24 @@ class QuizController extends Controller
                 ]
             );
 
-            $answeredCount = QuizAnswer::where('attempt_id', $attempt->id)->count();
+            $answeredCount = QuizAnswer::where('attempt_id', $lockedAttempt->id)->count();
             $totalScore = (int) QuizAnswer::query()
                 ->join('ms_questions', 'tb_quiz_answers.question_id', '=', 'ms_questions.id')
-                ->where('tb_quiz_answers.attempt_id', $attempt->id)
+                ->where('tb_quiz_answers.attempt_id', $lockedAttempt->id)
                 ->where('tb_quiz_answers.is_correct', true)
                 ->sum('ms_questions.points');
 
-            $attempt->update([
+            $lockedAttempt->update([
                 'answered_count' => $answeredCount,
                 'total_score' => $totalScore,
             ]);
 
             return ['answered_count' => $answeredCount, 'total_score' => $totalScore];
         });
+
+        if ($result === null) {
+            return response()->json(['message' => 'Ujian sudah dikumpulkan.'], 403);
+        }
 
         return response()->json([
             'saved' => true,
@@ -330,12 +351,30 @@ class QuizController extends Controller
             abort(403);
         }
 
-        if ($attempt->status === 'in_progress') {
+        if ($this->attemptIsFinished($attempt)) {
+            abort(403, 'Ujian sudah dikumpulkan.');
+        }
+
+        $submitted = DB::transaction(function () use ($request, $attempt): bool {
+            $lockedAttempt = QuizAttempt::query()
+                ->lockForUpdate()
+                ->findOrFail($attempt->id);
+
+            if ($this->attemptIsFinished($lockedAttempt) || $lockedAttempt->status !== 'in_progress') {
+                return false;
+            }
+
             $status = $request->boolean('timed_out') ? 'timed_out' : 'completed';
-            $attempt->update([
+            $lockedAttempt->update([
                 'status' => $status,
                 'finished_at' => now(),
             ]);
+
+            return true;
+        });
+
+        if (! $submitted) {
+            abort(403, 'Ujian sudah dikumpulkan.');
         }
 
         return redirect()->route('student.quizzes.result', $attempt)->with('success', 'Jawaban ujian telah dikumpulkan.');
@@ -350,5 +389,22 @@ class QuizController extends Controller
         $attempt->load(['quiz.questions', 'answers', 'user']);
 
         return view('murid.quiz.result', compact('attempt'));
+    }
+
+    private function attemptIsFinished(QuizAttempt $attempt): bool
+    {
+        return in_array($attempt->status, ['completed', 'timed_out'], true) || $attempt->finished_at !== null;
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function quizAttemptNoCacheHeaders(): array
+    {
+        return [
+            'Cache-Control' => 'no-store, no-cache, must-revalidate, max-age=0',
+            'Pragma' => 'no-cache',
+            'Expires' => 'Sat, 01 Jan 2000 00:00:00 GMT',
+        ];
     }
 }

@@ -427,7 +427,93 @@ class RedMateTest extends TestCase
         $this->actingAs($murid)
             ->get(route('student.quizzes.take', $attempt))
             ->assertOk()
+            ->assertHeader('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0')
+            ->assertHeader('Pragma', 'no-cache')
+            ->assertHeader('Expires', 'Sat, 01 Jan 2000 00:00:00 GMT')
             ->assertSee('Apakah prinsip dasar berjumlah tujuh?')
             ->assertSee('break-words');
+    }
+
+    public function test_completed_quiz_attempt_cannot_be_reopened_saved_or_submitted(): void
+    {
+        $murid = User::where('role', 'murid')->firstOrFail();
+        $quiz = Quiz::where('token_code', 'PMR2026')->firstOrFail();
+        $question = $quiz->questions()->firstOrFail();
+        $attempt = QuizAttempt::create([
+            'quiz_id' => $quiz->id,
+            'user_id' => $murid->id,
+            'status' => 'in_progress',
+            'answered_count' => 0,
+            'total_score' => 0,
+            'started_at' => now(),
+        ]);
+
+        $this->actingAs($murid)
+            ->postJson(route('student.quizzes.answer', $attempt), [
+                'question_id' => $question->id,
+                'selected_option' => 'A',
+            ])
+            ->assertOk();
+
+        $savedAnswer = QuizAnswer::where('attempt_id', $attempt->id)
+            ->where('question_id', $question->id)
+            ->firstOrFail();
+        $attempt->update(['status' => 'completed', 'finished_at' => now()]);
+
+        $this->get(route('student.quizzes.take', $attempt))
+            ->assertRedirect(route('student.quizzes.result', $attempt))
+            ->assertSessionHas('warning', 'Ujian sudah dikumpulkan.');
+
+        $this->get(route('student.quizzes.result', $attempt))
+            ->assertOk()
+            ->assertSee('Ujian sudah dikumpulkan.');
+
+        $this->postJson(route('student.quizzes.answer', $attempt), [
+            'question_id' => $question->id,
+            'selected_option' => $savedAnswer->selected_option === 'A' ? 'B' : 'A',
+        ])
+            ->assertForbidden()
+            ->assertJson(['message' => 'Ujian sudah dikumpulkan.']);
+
+        $this->post(route('student.quizzes.submit', $attempt))
+            ->assertForbidden();
+
+        $this->assertDatabaseHas('tb_quiz_answers', [
+            'id' => $savedAnswer->id,
+            'selected_option' => $savedAnswer->selected_option,
+        ]);
+        $this->assertDatabaseHas('tb_quiz_attempts', [
+            'id' => $attempt->id,
+            'status' => 'completed',
+        ]);
+    }
+
+    public function test_quiz_attempt_with_finished_at_cannot_be_saved_even_if_status_is_in_progress(): void
+    {
+        $murid = User::where('role', 'murid')->firstOrFail();
+        $quiz = Quiz::where('token_code', 'PMR2026')->firstOrFail();
+        $question = $quiz->questions()->firstOrFail();
+        $attempt = QuizAttempt::create([
+            'quiz_id' => $quiz->id,
+            'user_id' => $murid->id,
+            'status' => 'in_progress',
+            'answered_count' => 0,
+            'total_score' => 0,
+            'started_at' => now(),
+            'finished_at' => now(),
+        ]);
+
+        $this->actingAs($murid)
+            ->postJson(route('student.quizzes.answer', $attempt), [
+                'question_id' => $question->id,
+                'selected_option' => 'A',
+            ])
+            ->assertForbidden()
+            ->assertJson(['message' => 'Ujian sudah dikumpulkan.']);
+
+        $this->assertDatabaseMissing('tb_quiz_answers', [
+            'attempt_id' => $attempt->id,
+            'question_id' => $question->id,
+        ]);
     }
 }
