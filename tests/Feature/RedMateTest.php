@@ -28,23 +28,23 @@ class RedMateTest extends TestCase
     public function test_public_and_guest_can_read_seven_materi_but_cannot_access_role_routes(): void
     {
         $this->get(route('home'))->assertOk()->assertSee('Alur penggunaan per peran');
-        $this->get(route('materi.index'))->assertOk()->assertSee('7 Materi Kepalangmerahan')->assertSee('Gerakan Kepalangmerahan');
+        $this->get(route('materials.index'))->assertOk()->assertSee('7 Materi Kepalangmerahan')->assertSee('Gerakan Kepalangmerahan');
 
         $guest = User::where('role', 'guest')->firstOrFail();
         $this->actingAs($guest)
-            ->get(route('materi.index'))
+            ->get(route('materials.index'))
             ->assertOk();
 
         $this->actingAs($guest)
-            ->get(route('pelatih.dashboard'))
+            ->get(route('coach.dashboard'))
             ->assertForbidden();
 
         $this->actingAs($guest)
-            ->get(route('murid.quiz.index'))
+            ->get(route('student.quizzes.index'))
             ->assertForbidden();
 
         $this->actingAs($guest)
-            ->get(route('murid.piket.index'))
+            ->get(route('student.duty_schedules.index'))
             ->assertForbidden();
     }
 
@@ -58,7 +58,7 @@ class RedMateTest extends TestCase
             'password_confirmation' => 'password123',
         ]);
 
-        $response->assertRedirect(route('murid.dashboard'));
+        $response->assertRedirect(route('student.dashboard'));
 
         $this->assertDatabaseHas('ms_users', [
             'username' => 'budi01',
@@ -74,14 +74,14 @@ class RedMateTest extends TestCase
         $this->post(route('login.store'), [
             'email' => 'pelatih@redmate.sch.id',
             'password' => 'password123',
-        ])->assertRedirect(route('pelatih.dashboard'));
+        ])->assertRedirect(route('coach.dashboard'));
 
         $this->post(route('logout'));
 
         $this->post(route('login.store'), [
             'email' => 'murid01',
             'password' => 'password123',
-        ])->assertRedirect(route('murid.dashboard'));
+        ])->assertRedirect(route('student.dashboard'));
     }
 
     public function test_pelatih_can_crud_and_restore_materi_absensi_penilaian_and_duty_schedules(): void
@@ -93,7 +93,7 @@ class RedMateTest extends TestCase
 
         // Materi update + self-referencing sub-materi + soft delete + restore
         $this->actingAs($pelatih)
-            ->put(route('pelatih.materi.update', $materi), [
+            ->put(route('coach.materials.update', $materi), [
                 'material_code' => $materi->material_code,
                 'title' => 'Gerakan Kepalangmerahan Revisi',
                 'content' => 'Konten materi kepalangmerahan yang sudah diperbarui oleh pelatih.',
@@ -103,7 +103,7 @@ class RedMateTest extends TestCase
         $this->assertDatabaseHas('ms_materials', ['title' => 'Gerakan Kepalangmerahan Revisi']);
 
         $this->actingAs($pelatih)
-            ->post(route('pelatih.materi.sub.store', $materi), [
+            ->post(route('coach.materials.sub.store', $materi), [
                 'material_code' => 'PMR-01.9',
                 'title' => 'Sub-bab Tambahan',
                 'content' => 'Pembahasan sub-bab menggunakan parent_id self-referencing.',
@@ -116,14 +116,14 @@ class RedMateTest extends TestCase
             'title' => 'Sub-bab Tambahan',
         ]);
 
-        $this->actingAs($pelatih)->delete(route('pelatih.materi.destroy', $materi))->assertRedirect();
+        $this->actingAs($pelatih)->delete(route('coach.materials.destroy', $materi))->assertRedirect();
         $this->assertSoftDeleted('ms_materials', ['id' => $materi->id]);
 
-        $this->actingAs($pelatih)->post(route('pelatih.materi.restore', $materi->id))->assertRedirect();
+        $this->actingAs($pelatih)->post(route('coach.materials.restore', $materi->id))->assertRedirect();
         $this->assertDatabaseHas('ms_materials', ['id' => $materi->id, 'deleted_at' => null]);
 
         // Absensi create + update + soft delete + restore
-        $this->actingAs($pelatih)->post(route('pelatih.absensi.store'), [
+        $this->actingAs($pelatih)->post(route('coach.attendances.store'), [
             'activity_type' => 'Latihan Khusus',
             'activity_points' => 20,
             'session_name' => 'Latihan Khusus Evakuasi',
@@ -135,7 +135,7 @@ class RedMateTest extends TestCase
         $sesi = AttendanceSession::where('session_name', 'Latihan Khusus Evakuasi')->firstOrFail();
         $this->assertDatabaseHas('tb_attendances', ['session_id' => $sesi->id, 'user_id' => $murid->id, 'status' => 'present']);
 
-        $this->actingAs($pelatih)->put(route('pelatih.absensi.update', $sesi), [
+        $this->actingAs($pelatih)->put(route('coach.attendances.update', $sesi), [
             'activity_type' => 'Latihan Khusus',
             'activity_points' => 20,
             'session_name' => 'Latihan Khusus Evakuasi Revisi',
@@ -146,14 +146,14 @@ class RedMateTest extends TestCase
 
         $this->assertDatabaseHas('tb_attendances', ['session_id' => $sesi->id, 'user_id' => $murid->id, 'status' => 'excused']);
 
-        $this->actingAs($pelatih)->delete(route('pelatih.absensi.destroy', $sesi))->assertRedirect();
+        $this->actingAs($pelatih)->delete(route('coach.attendances.destroy', $sesi))->assertRedirect();
         $this->assertSoftDeleted('tb_attendance_sessions', ['id' => $sesi->id]);
 
-        $this->actingAs($pelatih)->post(route('pelatih.absensi.restore', $sesi->id))->assertRedirect();
+        $this->actingAs($pelatih)->post(route('coach.attendances.restore', $sesi->id))->assertRedirect();
         $this->assertDatabaseHas('tb_attendance_sessions', ['id' => $sesi->id, 'deleted_at' => null]);
 
         // Penilaian create + edit + soft delete + restore
-        $this->actingAs($pelatih)->post(route('pelatih.penilaian.store'), [
+        $this->actingAs($pelatih)->post(route('coach.assessments.store'), [
             'user_id' => $murid->id,
             'competency_id' => $kompetensi->id,
             'score' => 88,
@@ -162,7 +162,7 @@ class RedMateTest extends TestCase
         ])->assertRedirect();
 
         $nilai = Assessment::where('user_id', $murid->id)->where('score', 88)->firstOrFail();
-        $this->actingAs($pelatih)->put(route('pelatih.penilaian.update', $nilai), [
+        $this->actingAs($pelatih)->put(route('coach.assessments.update', $nilai), [
             'user_id' => $murid->id,
             'competency_id' => $kompetensi->id,
             'score' => 94,
@@ -172,14 +172,14 @@ class RedMateTest extends TestCase
 
         $this->assertDatabaseHas('tb_assessments', ['id' => $nilai->id, 'score' => 94, 'grade_predicate' => 'Sangat Baik']);
 
-        $this->actingAs($pelatih)->delete(route('pelatih.penilaian.destroy', $nilai))->assertRedirect();
+        $this->actingAs($pelatih)->delete(route('coach.assessments.destroy', $nilai))->assertRedirect();
         $this->assertSoftDeleted('tb_assessments', ['id' => $nilai->id]);
 
-        $this->actingAs($pelatih)->post(route('pelatih.penilaian.restore', $nilai->id))->assertRedirect();
+        $this->actingAs($pelatih)->post(route('coach.assessments.restore', $nilai->id))->assertRedirect();
         $this->assertDatabaseHas('tb_assessments', ['id' => $nilai->id, 'deleted_at' => null]);
 
         // Jadwal Piket (tb_duty_schedules) full CRUD
-        $this->actingAs($pelatih)->post(route('pelatih.piket.store'), [
+        $this->actingAs($pelatih)->post(route('coach.duty_schedules.store'), [
             'user_id' => $murid->id,
             'duty_type' => 'infirmary',
             'duty_date' => '2026-12-20',
@@ -188,14 +188,14 @@ class RedMateTest extends TestCase
             'post_assignment' => 'Ruang UKS Utama',
             'status' => 'scheduled',
             'notes' => 'Jaga istirahat pertama.',
-        ])->assertRedirect(route('pelatih.piket.index'));
+        ])->assertRedirect(route('coach.duty_schedules.index'));
 
         $duty = DutySchedule::where('user_id', $murid->id)
             ->where('duty_type', 'infirmary')
             ->whereDate('duty_date', '2026-12-20')
             ->firstOrFail();
 
-        $this->actingAs($pelatih)->put(route('pelatih.piket.update', $duty), [
+        $this->actingAs($pelatih)->put(route('coach.duty_schedules.update', $duty), [
             'user_id' => $murid->id,
             'duty_type' => 'infirmary',
             'duty_date' => '2026-12-20',
@@ -204,7 +204,7 @@ class RedMateTest extends TestCase
             'post_assignment' => 'Ruang UKS Lantai 1',
             'status' => 'present',
             'notes' => 'Hadir tepat waktu.',
-        ])->assertRedirect(route('pelatih.piket.index'));
+        ])->assertRedirect(route('coach.duty_schedules.index'));
 
         $this->assertDatabaseHas('tb_duty_schedules', [
             'id' => $duty->id,
@@ -212,7 +212,7 @@ class RedMateTest extends TestCase
             'status' => 'present',
         ]);
 
-        $this->actingAs($pelatih)->delete(route('pelatih.piket.destroy', $duty))->assertRedirect(route('pelatih.piket.index'));
+        $this->actingAs($pelatih)->delete(route('coach.duty_schedules.destroy', $duty))->assertRedirect(route('coach.duty_schedules.index'));
         $this->assertDatabaseMissing('tb_duty_schedules', ['id' => $duty->id]);
     }
 
@@ -223,7 +223,7 @@ class RedMateTest extends TestCase
         $quiz = Quiz::where('token_code', 'PMR2026')->firstOrFail();
 
         $this->actingAs($murid)
-            ->post(route('murid.quiz.join'), ['token_code' => 'PMR2026'])
+            ->post(route('student.quizzes.join'), ['token_code' => 'PMR2026'])
             ->assertRedirect();
 
         $attempt = QuizAttempt::where('quiz_id', $quiz->id)
@@ -236,7 +236,7 @@ class RedMateTest extends TestCase
 
         // First answer (wrong)
         $this->actingAs($murid)
-            ->postJson(route('murid.quiz.answer', $attempt), [
+            ->postJson(route('student.quizzes.answer', $attempt), [
                 'question_id' => $question->id,
                 'selected_option' => $wrongLetter,
             ])
@@ -245,7 +245,7 @@ class RedMateTest extends TestCase
 
         // Change answer to right option -> must update existing row, not duplicate
         $this->actingAs($murid)
-            ->postJson(route('murid.quiz.answer', $attempt), [
+            ->postJson(route('student.quizzes.answer', $attempt), [
                 'question_id' => $question->id,
                 'selected_option' => $rightLetter,
             ])
@@ -257,7 +257,7 @@ class RedMateTest extends TestCase
 
         // Pelatih live monitor endpoint sees progress
         $this->actingAs($pelatih)
-            ->getJson(route('pelatih.quiz.monitor.data', $quiz))
+            ->getJson(route('coach.quizzes.monitor.data', $quiz))
             ->assertOk()
             ->assertJsonPath('total_peserta', 1)
             ->assertJsonPath('attempts.0.answered_count', 1)
@@ -265,8 +265,8 @@ class RedMateTest extends TestCase
 
         // Murid submits quiz
         $this->actingAs($murid)
-            ->post(route('murid.quiz.submit', $attempt))
-            ->assertRedirect(route('murid.quiz.result', $attempt));
+            ->post(route('student.quizzes.submit', $attempt))
+            ->assertRedirect(route('student.quizzes.result', $attempt));
 
         $this->assertSame('completed', $attempt->fresh()->status);
     }
@@ -285,29 +285,149 @@ class RedMateTest extends TestCase
         $this->get(route('home'))->assertOk();
         $this->get(route('login'))->assertOk();
         $this->get(route('register'))->assertOk();
-        $this->get(route('materi.index'))->assertOk();
-        $this->get(route('materi.show', $materi))->assertOk();
+        $this->get(route('materials.index'))->assertOk();
+        $this->get(route('materials.show', $materi))->assertOk();
 
         // Murid
-        $this->actingAs($murid)->get(route('murid.dashboard'))->assertOk();
-        $this->actingAs($murid)->get(route('murid.absensi.index'))->assertOk();
-        $this->actingAs($murid)->get(route('murid.piket.index'))->assertOk();
-        $this->actingAs($murid)->get(route('murid.penilaian.index'))->assertOk();
-        $this->actingAs($murid)->get(route('murid.quiz.index'))->assertOk();
+        $this->actingAs($murid)->get(route('student.dashboard'))->assertOk();
+        $this->actingAs($murid)->get(route('student.attendances.index'))->assertOk();
+        $this->actingAs($murid)->get(route('student.duty_schedules.index'))->assertOk();
+        $this->actingAs($murid)->get(route('student.assessments.index'))->assertOk();
+        $this->actingAs($murid)->get(route('student.quizzes.index'))->assertOk();
 
         // Pelatih
-        $this->actingAs($pelatih)->get(route('pelatih.dashboard'))->assertOk();
-        $this->actingAs($pelatih)->get(route('pelatih.materi.index'))->assertOk();
-        $this->actingAs($pelatih)->get(route('pelatih.materi.create'))->assertOk();
-        $this->actingAs($pelatih)->get(route('pelatih.materi.edit', $materi))->assertOk();
-        $this->actingAs($pelatih)->get(route('pelatih.absensi.index'))->assertOk();
-        $this->actingAs($pelatih)->get(route('pelatih.absensi.edit', $sesi))->assertOk();
-        $this->actingAs($pelatih)->get(route('pelatih.piket.index'))->assertOk();
-        $this->actingAs($pelatih)->get(route('pelatih.piket.edit', $duty))->assertOk();
-        $this->actingAs($pelatih)->get(route('pelatih.penilaian.index'))->assertOk();
-        $this->actingAs($pelatih)->get(route('pelatih.penilaian.edit', $nilai))->assertOk();
-        $this->actingAs($pelatih)->get(route('pelatih.quiz.index'))->assertOk();
-        $this->actingAs($pelatih)->get(route('pelatih.quiz.show', $quiz))->assertOk();
-        $this->actingAs($pelatih)->get(route('pelatih.quiz.monitor', $quiz))->assertOk();
+        $this->actingAs($pelatih)->get(route('coach.dashboard'))->assertOk();
+        $this->actingAs($pelatih)->get(route('coach.materials.index'))->assertOk();
+        $this->actingAs($pelatih)->get(route('coach.materials.create'))->assertOk();
+        $this->actingAs($pelatih)->get(route('coach.materials.edit', $materi))->assertOk();
+        $this->actingAs($pelatih)->get(route('coach.attendances.index'))->assertOk();
+        $this->actingAs($pelatih)->get(route('coach.attendances.edit', $sesi))->assertOk();
+        $this->actingAs($pelatih)->get(route('coach.duty_schedules.index'))->assertOk();
+        $this->actingAs($pelatih)->get(route('coach.duty_schedules.edit', $duty))->assertOk();
+        $this->actingAs($pelatih)->get(route('coach.assessments.index'))->assertOk();
+        $this->actingAs($pelatih)->get(route('coach.assessments.edit', $nilai))->assertOk();
+        $this->actingAs($pelatih)->get(route('coach.quizzes.index'))->assertOk();
+        $this->actingAs($pelatih)->get(route('coach.quizzes.show', $quiz))->assertOk();
+        $this->actingAs($pelatih)->get(route('coach.quizzes.monitor', $quiz))->assertOk();
+        $this->actingAs($pelatih)->get(route('coach.users.index'))->assertOk();
+    }
+
+    public function test_pelatih_can_crud_and_restore_master_users(): void
+    {
+        $pelatih = User::where('role', 'pelatih')->firstOrFail();
+
+        $this->actingAs($pelatih)->post(route('coach.users.store'), [
+            'username' => 'anggota_baru',
+            'email' => 'anggota.baru@sekolah.sch.id',
+            'password' => 'password123',
+            'role' => 'murid',
+            'grade_class' => 'Kelas VIII-B',
+            'is_active' => '1',
+        ])->assertRedirect(route('coach.users.index'));
+
+        $created = User::where('username', 'anggota_baru')->firstOrFail();
+
+        $this->actingAs($pelatih)->get(route('coach.users.edit', $created))->assertOk();
+
+        $this->actingAs($pelatih)->put(route('coach.users.update', $created), [
+            'username' => 'anggota_baru',
+            'email' => 'anggota.baru@sekolah.sch.id',
+            'role' => 'murid',
+            'grade_class' => 'Kelas IX-A',
+            'is_active' => '0',
+        ])->assertRedirect(route('coach.users.index'));
+
+        $this->assertDatabaseHas('ms_users', [
+            'id' => $created->id,
+            'grade_class' => 'Kelas IX-A',
+            'is_active' => false,
+        ]);
+
+        $this->actingAs($pelatih)->delete(route('coach.users.destroy', $created))->assertRedirect(route('coach.users.index'));
+        $this->assertSoftDeleted('ms_users', ['id' => $created->id]);
+
+        $this->actingAs($pelatih)->post(route('coach.users.restore', $created->id))->assertRedirect(route('coach.users.index'));
+        $this->assertDatabaseHas('ms_users', ['id' => $created->id, 'deleted_at' => null]);
+    }
+
+    public function test_coach_can_export_excel_and_pdf_reports_while_students_are_forbidden(): void
+    {
+        $pelatih = User::where('role', 'pelatih')->firstOrFail();
+        $murid = User::where('role', 'murid')->firstOrFail();
+        $quiz = Quiz::firstOrFail();
+
+        $this->actingAs($murid)->get(route('coach.attendances.export.excel'))->assertForbidden();
+        $this->actingAs($murid)->get(route('coach.assessments.export.pdf'))->assertForbidden();
+
+        $this->actingAs($pelatih)->get(route('coach.attendances.export.excel'))->assertOk();
+        $this->actingAs($pelatih)->get(route('coach.attendances.export.pdf'))->assertOk();
+        $this->actingAs($pelatih)->get(route('coach.assessments.export.excel'))->assertOk();
+        $this->actingAs($pelatih)->get(route('coach.assessments.export.pdf'))->assertOk();
+        $this->actingAs($pelatih)->get(route('coach.quizzes.export.excel', $quiz))->assertOk();
+        $this->actingAs($pelatih)->get(route('coach.quizzes.export.pdf', $quiz))->assertOk();
+    }
+
+    public function test_ceremony_duty_allows_null_times_and_dynamic_question_options_work(): void
+    {
+        $pelatih = User::where('role', 'pelatih')->firstOrFail();
+        $murid = User::where('role', 'murid')->firstOrFail();
+        $quiz = Quiz::where('token_code', 'PMR2026')->firstOrFail();
+
+        // Revisi 1: Upacara clears start_time & end_time and hides time range
+        $this->actingAs($pelatih)->post(route('coach.duty_schedules.store'), [
+            'user_id' => $murid->id,
+            'duty_type' => 'ceremony',
+            'duty_date' => '2026-12-28',
+            'start_time' => '07:00',
+            'end_time' => '08:30',
+            'post_assignment' => 'Lapangan Upacara',
+            'status' => 'scheduled',
+        ])->assertRedirect(route('coach.duty_schedules.index'));
+
+        $ceremony = DutySchedule::where('user_id', $murid->id)
+            ->where('duty_type', 'ceremony')
+            ->whereDate('duty_date', '2026-12-28')
+            ->firstOrFail();
+
+        $this->assertNull($ceremony->start_time);
+        $this->assertNull($ceremony->end_time);
+        $this->assertNull($ceremony->timeRangeLabel());
+
+        // Revisi 3: Two-option question (A & B only) succeeds; empty C with key C fails
+        $this->actingAs($pelatih)->post(route('coach.quizzes.questions.store', $quiz), [
+            'question_text' => 'Pertanyaan uji dua opsi?',
+            'points' => 10,
+            'option_a' => 'Benar',
+            'option_b' => 'Salah',
+            'correct_answer' => 'C',
+        ])->assertSessionHasErrors('correct_answer');
+
+        $this->actingAs($pelatih)->post(route('coach.quizzes.questions.store', $quiz), [
+            'question_text' => 'Apakah prinsip dasar berjumlah tujuh?',
+            'points' => 10,
+            'option_a' => 'Ya',
+            'option_b' => 'Tidak',
+            'correct_answer' => 'A',
+        ])->assertRedirect();
+
+        $twoOptionQuestion = $quiz->questions()->where('question_text', 'Apakah prinsip dasar berjumlah tujuh?')->firstOrFail();
+        $this->assertSame(['A' => 'Ya', 'B' => 'Tidak'], $twoOptionQuestion->optionsArray());
+
+        // Coach show page renders dynamic "+ Tambah Pilihan" & student take view renders cleanly
+        $this->actingAs($pelatih)
+            ->get(route('coach.quizzes.show', $quiz))
+            ->assertOk()
+            ->assertSee('+ Tambah Pilihan');
+
+        $this->actingAs($murid)
+            ->post(route('student.quizzes.join'), ['token_code' => 'PMR2026'])
+            ->assertRedirect();
+
+        $attempt = QuizAttempt::where('quiz_id', $quiz->id)->where('user_id', $murid->id)->firstOrFail();
+        $this->actingAs($murid)
+            ->get(route('student.quizzes.take', $attempt))
+            ->assertOk()
+            ->assertSee('Apakah prinsip dasar berjumlah tujuh?')
+            ->assertSee('break-words');
     }
 }

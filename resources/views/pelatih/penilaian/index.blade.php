@@ -4,10 +4,20 @@
 
 @section('content')
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-    <div class="pb-6 border-b border-slate-900/10">
-        <p class="text-sm font-medium text-[#B71C1C]">Evaluasi Praktik</p>
-        <h1 class="font-display text-2xl sm:text-3xl font-semibold text-[#1E293B] mt-1">Penilaian Kompetensi Murid</h1>
-        <p class="text-sm text-slate-600 mt-1">Catat nilai praktik (0–100), umpan balik pelatih, serta edit atau pulihkan nilai jika terjadi salah input</p>
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-slate-900/10">
+        <div>
+            <p class="text-sm font-medium text-[#B71C1C]">Evaluasi Praktik</p>
+            <h1 class="font-display text-2xl sm:text-3xl font-semibold text-[#1E293B] mt-1">Penilaian Kompetensi Murid</h1>
+            <p class="text-sm text-slate-600 mt-1">Catat nilai praktik (0–100), umpan balik pelatih, serta edit atau pulihkan nilai jika terjadi salah input</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <a href="{{ route('coach.assessments.export.excel', request()->only(['user_id', 'competency_id'])) }}" class="min-h-10 inline-flex items-center px-3.5 rounded-xl border border-slate-900/15 bg-white hover:bg-slate-50 text-xs font-medium text-[#1E293B] rm-transition">
+                Export Excel
+            </a>
+            <a href="{{ route('coach.assessments.export.pdf', request()->only(['user_id', 'competency_id'])) }}" class="min-h-10 inline-flex items-center px-3.5 rounded-xl bg-[#1E293B] hover:bg-slate-800 text-white text-xs font-medium rm-transition">
+                Export PDF
+            </a>
+        </div>
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -15,7 +25,7 @@
         <section aria-labelledby="input-nilai-heading" class="lg:col-span-4 bg-white rounded-2xl border border-slate-900/10 p-6 space-y-4 h-fit">
             <h2 id="input-nilai-heading" class="font-display text-lg font-semibold text-[#1E293B]">Input penilaian baru</h2>
 
-            <form action="{{ route('pelatih.penilaian.store') }}" method="POST" class="space-y-4">
+            <form action="{{ route('coach.assessments.store') }}" method="POST" class="space-y-4">
                 @csrf
 
                 <div>
@@ -68,7 +78,7 @@
         <div class="lg:col-span-8 space-y-6">
             <section aria-labelledby="daftar-nilai-heading" class="bg-white rounded-2xl border border-slate-900/10 p-6 space-y-4">
                 <search>
-                    <form method="GET" action="{{ route('pelatih.penilaian.index') }}" class="flex flex-wrap items-end gap-3 pb-4 border-b border-slate-900/10">
+                    <form method="GET" action="{{ route('coach.assessments.index') }}" class="flex flex-wrap items-end gap-3 pb-4 border-b border-slate-900/10">
                         <div>
                             <label for="filter-user" class="block text-xs text-slate-500 mb-1">Filter murid</label>
                             <select id="filter-user" name="user_id" class="min-h-10 px-3 rounded-lg border border-slate-300 text-xs bg-white">
@@ -89,7 +99,7 @@
                         </div>
                         <button type="submit" class="min-h-10 px-4 rounded-lg bg-[#1E293B] text-white text-xs font-medium">Terapkan</button>
                         @if(request()->hasAny(['user_id', 'competency_id']))
-                            <a href="{{ route('pelatih.penilaian.index') }}" class="min-h-10 inline-flex items-center px-3 rounded-lg border border-slate-300 text-xs text-slate-700">Reset</a>
+                            <a href="{{ route('coach.assessments.index') }}" class="min-h-10 inline-flex items-center px-3 rounded-lg border border-slate-300 text-xs text-slate-700">Reset</a>
                         @endif
                     </form>
                 </search>
@@ -123,11 +133,11 @@
                                     <td class="py-3 pr-4 text-xs text-slate-700">{{ $row->grade_predicate }}</td>
                                     <td class="py-3 text-right whitespace-nowrap">
                                         <div class="inline-flex items-center gap-2">
-                                            <a href="{{ route('pelatih.penilaian.edit', $row) }}" class="px-2.5 py-1.5 rounded-lg border border-slate-900/15 text-xs font-medium text-[#1E293B] hover:bg-slate-50">Edit</a>
+                                            <a href="{{ route('coach.assessments.edit', $row) }}" class="px-2.5 py-1.5 rounded-lg border border-slate-900/15 text-xs font-medium text-[#1E293B] hover:bg-slate-50">Edit</a>
                                             <button
                                                 type="button"
                                                 data-confirm-delete
-                                                data-action="{{ route('pelatih.penilaian.destroy', $row) }}"
+                                                data-action="{{ route('coach.assessments.destroy', $row) }}"
                                                 data-label="nilai {{ $row->user?->displayName() }}"
                                                 class="px-2.5 py-1.5 rounded-lg border border-red-200 text-xs font-medium text-[#B71C1C] hover:bg-red-50"
                                             >
@@ -156,7 +166,7 @@
                                     <p class="font-medium text-[#1E293B]">{{ $tr->user?->displayName() }} — {{ $tr->competency?->competency_name }}</p>
                                     <p class="text-xs text-slate-500 tabular-nums">Skor {{ $tr->score }} &middot; Dihapus {{ $tr->deleted_at->format('d M Y') }}</p>
                                 </div>
-                                <form action="{{ route('pelatih.penilaian.restore', $tr->id) }}" method="POST">
+                                <form action="{{ route('coach.assessments.restore', $tr->id) }}" method="POST">
                                     @csrf
                                     <button type="submit" class="min-h-9 inline-flex items-center gap-1.5 px-3 rounded-lg border border-slate-900/15 text-xs font-medium text-[#1E293B] hover:bg-slate-50">
                                         <x-icon name="rotate-ccw" class="w-3.5 h-3.5" />

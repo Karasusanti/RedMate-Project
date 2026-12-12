@@ -37,7 +37,7 @@ class AuthController extends Controller
         Auth::login($user);
         $request->session()->regenerate();
 
-        return redirect()->route('murid.dashboard')->with('success', 'Pendaftaran berhasil. Selamat bergabung di RedMate.');
+        return redirect()->route('student.dashboard')->with('success', 'Pendaftaran berhasil. Selamat bergabung di RedMate.');
     }
 
     public function showLogin(): View
@@ -73,9 +73,9 @@ class AuthController extends Controller
         $request->session()->regenerate();
 
         return match ($user->role) {
-            'pelatih' => redirect()->route('pelatih.dashboard')->with('success', 'Berhasil masuk sebagai Pelatih.'),
-            'murid' => redirect()->route('murid.dashboard')->with('success', 'Berhasil masuk sebagai Anggota PMR.'),
-            default => redirect()->route('materi.index')->with('success', 'Berhasil masuk sebagai Tamu (mode baca).'),
+            'pelatih' => redirect()->route('coach.dashboard')->with('success', 'Berhasil masuk sebagai Pelatih.'),
+            'murid' => redirect()->route('student.dashboard')->with('success', 'Berhasil masuk sebagai Anggota PMR.'),
+            default => redirect()->route('materials.index')->with('success', 'Berhasil masuk sebagai Tamu (mode baca).'),
         };
     }
 

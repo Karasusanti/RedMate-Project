@@ -3,69 +3,87 @@
 @section('title', 'Pengerjaan Quiz')
 
 @section('content')
-<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+<div class="w-full max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
     {{-- Header Status & Timer --}}
-    <div class="bg-white rounded-2xl border border-slate-900/10 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 sticky top-20 z-30 shadow-sm">
-        <div>
-            <p class="text-xs font-medium text-[#B71C1C]">Token {{ $attempt->quiz->token_code }}</p>
-            <h1 class="font-display text-lg sm:text-xl font-semibold text-[#1E293B]">{{ $attempt->quiz->title }}</h1>
+    <div class="bg-white rounded-2xl border border-slate-900/10 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 sticky top-20 lg:top-4 z-30 shadow-sm min-w-0">
+        <div class="min-w-0 flex-1">
+            <p class="text-xs font-medium text-[#B71C1C] tabular-nums">Token {{ $attempt->quiz->token_code }}</p>
+            <h1 class="font-display text-lg sm:text-xl font-semibold text-[#1E293B] break-words [overflow-wrap:anywhere]">{{ $attempt->quiz->title }}</h1>
         </div>
 
-        <div class="flex items-center gap-4">
-            <div class="text-right">
+        <div class="flex items-center justify-between sm:justify-end gap-4 shrink-0">
+            <div class="text-left sm:text-right">
                 <p class="text-xs text-slate-500">Terjawab</p>
                 <p class="text-sm font-semibold text-[#1E293B] tabular-nums">
                     <span id="answered-count">{{ $attempt->answered_count }}</span>/{{ $attempt->quiz->questions->count() }}
                 </p>
             </div>
-            <div class="px-3.5 py-2 rounded-xl bg-red-50 border border-red-200 text-right">
+            <div class="px-3.5 py-2 rounded-xl bg-red-50 border border-red-200 text-right shrink-0">
                 <p class="text-[11px] text-[#B71C1C]">Sisa waktu</p>
                 <p id="quiz-timer" class="font-display text-lg font-semibold text-[#B71C1C] tabular-nums" data-seconds="{{ $remainingSeconds }}">--:--</p>
             </div>
         </div>
     </div>
 
-    <div id="save-status" role="status" class="text-xs text-slate-500 px-1">Pilih jawaban pada setiap soal. Jawaban tersimpan otomatis.</div>
+    <div id="save-status" role="status" class="text-xs text-slate-500 px-1 break-words">Pilih jawaban pada setiap soal. Jawaban tersimpan otomatis.</div>
 
     {{-- Daftar Soal --}}
-    <div class="space-y-5">
+    <div class="space-y-5 min-w-0">
         @foreach($attempt->quiz->questions as $idx => $question)
-            <fieldset class="bg-white rounded-2xl border border-slate-900/10 p-6 space-y-4">
-                <legend class="font-display text-base font-semibold text-[#1E293B] leading-relaxed">
+            <article class="bg-white rounded-2xl border border-slate-900/10 p-5 sm:p-6 space-y-4 overflow-hidden min-w-0 w-full">
+                <h2 id="question-title-{{ $question->id }}" class="font-display text-base font-semibold text-[#1E293B] leading-relaxed break-words [overflow-wrap:anywhere]">
                     <span class="text-[#B71C1C] tabular-nums mr-1.5">{{ $idx + 1 }}.</span>
                     {{ $question->question_text }}
-                </legend>
+                </h2>
 
-                <div class="grid grid-cols-1 gap-2.5 pt-2">
-                    @foreach($question->optionsArray() as $letter => $optionText)
-                        @php $checked = ($answersMap[$question->id] ?? null) === $letter; @endphp
-                        <label
-                            for="opt-{{ $question->id }}-{{ $letter }}"
-                            class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-900/15 hover:bg-slate-50 cursor-pointer rm-transition has-[:checked]:border-[#D32F2F] has-[:checked]:bg-red-50/50"
+                @if($question->question_image)
+                    @php
+                        $imageSrc = str_starts_with($question->question_image, 'http://') || str_starts_with($question->question_image, 'https://')
+                            ? $question->question_image
+                            : asset('storage/' . ltrim($question->question_image, '/'));
+                    @endphp
+                    <div class="rounded-xl border border-slate-900/10 bg-[#F8FAFC] p-2 overflow-hidden">
+                        <img
+                            src="{{ $imageSrc }}"
+                            alt="Ilustrasi soal {{ $idx + 1 }}"
+                            class="max-w-full max-h-72 h-auto mx-auto rounded-lg object-contain"
                         >
-                            <input
-                                type="radio"
-                                id="opt-{{ $question->id }}-{{ $letter }}"
-                                name="question_{{ $question->id }}"
-                                value="{{ $letter }}"
-                                data-question="{{ $question->id }}"
-                                class="mt-1 w-4 h-4 accent-[#D32F2F] quiz-option-input"
-                                @checked($checked)
+                    </div>
+                @endif
+
+                <fieldset aria-labelledby="question-title-{{ $question->id }}" class="min-w-0 w-full border-0 p-0 m-0">
+                    <legend class="visually-hidden">Pilihan jawaban soal {{ $idx + 1 }}</legend>
+                    <div class="grid grid-cols-1 gap-2.5">
+                        @foreach($question->optionsArray() as $letter => $optionText)
+                            @php $checked = ($answersMap[$question->id] ?? null) === $letter; @endphp
+                            <label
+                                for="opt-{{ $question->id }}-{{ $letter }}"
+                                class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-900/15 hover:bg-slate-50 cursor-pointer rm-transition has-[:checked]:border-[#D32F2F] has-[:checked]:bg-red-50/50 w-full min-w-0 overflow-hidden"
                             >
-                            <span class="text-sm text-[#1E293B] leading-relaxed">
-                                <strong class="font-semibold mr-1">{{ $letter }}.</strong>
-                                {{ $optionText }}
-                            </span>
-                        </label>
-                    @endforeach
-                </div>
-            </fieldset>
+                                <input
+                                    type="radio"
+                                    id="opt-{{ $question->id }}-{{ $letter }}"
+                                    name="question_{{ $question->id }}"
+                                    value="{{ $letter }}"
+                                    data-question="{{ $question->id }}"
+                                    class="mt-1 w-4 h-4 shrink-0 accent-[#D32F2F] quiz-option-input"
+                                    @checked($checked)
+                                >
+                                <span class="text-sm text-[#1E293B] leading-relaxed min-w-0 flex-1 break-words [overflow-wrap:anywhere]">
+                                    <strong class="font-semibold mr-1">{{ $letter }}.</strong>
+                                    {{ $optionText }}
+                                </span>
+                            </label>
+                        @endforeach
+                    </div>
+                </fieldset>
+            </article>
         @endforeach
     </div>
 
-    <form id="submit-quiz-form" action="{{ route('murid.quiz.submit', $attempt) }}" method="POST" class="flex items-center justify-end pt-2">
+    <form id="submit-quiz-form" action="{{ route('student.quizzes.submit', $attempt) }}" method="POST" class="flex flex-wrap items-center justify-end pt-2">
         @csrf
-        <button type="submit" class="min-h-12 px-6 rounded-xl bg-[#D32F2F] hover:bg-[#B71C1C] text-white text-sm font-medium rm-transition rm-btn rm-heartbeat">
+        <button type="submit" class="w-full sm:w-auto min-h-12 px-6 rounded-xl bg-[#D32F2F] hover:bg-[#B71C1C] text-white text-sm font-medium rm-transition rm-btn rm-heartbeat">
             Selesaikan &amp; Kumpulkan Ujian
         </button>
     </form>
@@ -80,7 +98,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const countEl = document.getElementById('answered-count');
     const timerEl = document.getElementById('quiz-timer');
     const submitForm = document.getElementById('submit-quiz-form');
-    const answerUrl = @json(route('murid.quiz.answer', $attempt));
+    const answerUrl = @json(route('student.quizzes.answer', $attempt));
 
     document.querySelectorAll('.quiz-option-input').forEach((input) => {
         input.addEventListener('change', async () => {

@@ -5,11 +5,11 @@
 @section('content')
 <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
     <div>
-        <a href="{{ route('pelatih.materi.index') }}" class="text-sm text-slate-600 hover:text-[#1E293B] underline underline-offset-4">Kembali ke Kelola Materi</a>
+        <a href="{{ route('coach.materials.index') }}" class="text-sm text-slate-600 hover:text-[#1E293B] underline underline-offset-4">Kembali ke Kelola Materi</a>
         <h1 class="font-display text-2xl font-semibold text-[#1E293B] mt-2">Tambah Materi Baru</h1>
     </div>
 
-    <form action="{{ route('pelatih.materi.store') }}" method="POST" class="bg-white rounded-2xl border border-slate-900/10 p-6 space-y-5">
+    <form action="{{ route('coach.materials.store') }}" method="POST" class="bg-white rounded-2xl border border-slate-900/10 p-6 space-y-5">
         @csrf
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -34,7 +34,7 @@
         </div>
 
         <div class="flex items-center justify-end gap-3 pt-2">
-            <a href="{{ route('pelatih.materi.index') }}" class="min-h-11 inline-flex items-center px-4 rounded-xl border border-slate-900/15 text-sm font-medium text-slate-700 hover:bg-slate-50">Batal</a>
+            <a href="{{ route('coach.materials.index') }}" class="min-h-11 inline-flex items-center px-4 rounded-xl border border-slate-900/15 text-sm font-medium text-slate-700 hover:bg-slate-50">Batal</a>
             <button type="submit" class="min-h-11 px-5 rounded-xl bg-[#D32F2F] hover:bg-[#B71C1C] text-white text-sm font-medium rm-transition rm-btn">Simpan Materi</button>
         </div>
     </form>

@@ -15,7 +15,7 @@
         <section aria-labelledby="buat-piket-heading" class="lg:col-span-4 bg-white rounded-2xl border border-slate-900/10 p-6 space-y-4 h-fit">
             <h2 id="buat-piket-heading" class="font-display text-lg font-semibold text-[#1E293B]">Tambah jadwal piket</h2>
 
-            <form action="{{ route('pelatih.piket.store') }}" method="POST" class="space-y-4">
+            <form action="{{ route('coach.duty_schedules.store') }}" method="POST" class="space-y-4">
                 @csrf
 
                 <div>
@@ -33,7 +33,7 @@
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label for="duty_type" class="block text-sm font-medium text-[#1E293B] mb-1">Jenis piket <span class="text-[#B71C1C]">*</span></label>
-                        <select id="duty_type" name="duty_type" required class="w-full min-h-11 px-3 rounded-xl border border-slate-300 text-sm bg-white">
+                        <select id="duty_type" name="duty_type" required data-duty-type-toggle class="w-full min-h-11 px-3 rounded-xl border border-slate-300 text-sm bg-white">
                             @foreach($dutyTypes as $val => $lbl)
                                 <option value="{{ $val }}" @selected(old('duty_type', 'infirmary') === $val)>{{ $lbl }}</option>
                             @endforeach
@@ -45,14 +45,15 @@
                     </div>
                 </div>
 
-                <div class="grid grid-cols-2 gap-3">
+                @php $hideDutyTimes = old('duty_type', 'infirmary') === 'ceremony'; @endphp
+                <div data-duty-time-fields class="grid grid-cols-2 gap-3 {{ $hideDutyTimes ? 'hidden' : '' }}">
                     <div>
                         <label for="start_time" class="block text-sm font-medium text-[#1E293B] mb-1">Jam mulai</label>
-                        <input type="time" id="start_time" name="start_time" value="{{ old('start_time', '07:00') }}" class="w-full min-h-11 px-3 rounded-xl border border-slate-300 text-sm tabular-nums">
+                        <input type="time" id="start_time" name="start_time" value="{{ old('start_time', '07:00') }}" @disabled($hideDutyTimes) class="w-full min-h-11 px-3 rounded-xl border border-slate-300 text-sm tabular-nums">
                     </div>
                     <div>
                         <label for="end_time" class="block text-sm font-medium text-[#1E293B] mb-1">Jam selesai</label>
-                        <input type="time" id="end_time" name="end_time" value="{{ old('end_time', '08:30') }}" class="w-full min-h-11 px-3 rounded-xl border border-slate-300 text-sm tabular-nums">
+                        <input type="time" id="end_time" name="end_time" value="{{ old('end_time', '08:30') }}" @disabled($hideDutyTimes) class="w-full min-h-11 px-3 rounded-xl border border-slate-300 text-sm tabular-nums">
                     </div>
                 </div>
 
@@ -86,7 +87,7 @@
         <div class="lg:col-span-8">
             <section aria-labelledby="daftar-piket-heading" class="bg-white rounded-2xl border border-slate-900/10 p-6 space-y-4">
                 <search>
-                    <form method="GET" action="{{ route('pelatih.piket.index') }}" class="flex flex-wrap items-end gap-3 pb-4 border-b border-slate-900/10">
+                    <form method="GET" action="{{ route('coach.duty_schedules.index') }}" class="flex flex-wrap items-end gap-3 pb-4 border-b border-slate-900/10">
                         <div>
                             <label for="filter-type" class="block text-xs text-slate-500 mb-1">Jenis piket</label>
                             <select id="filter-type" name="duty_type" class="min-h-10 px-3 rounded-lg border border-slate-300 text-xs bg-white">
@@ -107,7 +108,7 @@
                         </div>
                         <button type="submit" class="min-h-10 px-4 rounded-lg bg-[#1E293B] text-white text-xs font-medium">Terapkan</button>
                         @if(request()->hasAny(['duty_type', 'status']))
-                            <a href="{{ route('pelatih.piket.index') }}" class="min-h-10 inline-flex items-center px-3 rounded-lg border border-slate-300 text-xs text-slate-700">Reset</a>
+                            <a href="{{ route('coach.duty_schedules.index') }}" class="min-h-10 inline-flex items-center px-3 rounded-lg border border-slate-300 text-xs text-slate-700">Reset</a>
                         @endif
                     </form>
                 </search>
@@ -137,9 +138,7 @@
                                 <tr>
                                     <th scope="row" class="py-3 pr-4 font-medium text-[#1E293B] tabular-nums whitespace-nowrap">
                                         <p>{{ $row->duty_date->format('d M Y') }}</p>
-                                        @if($row->start_time)
-                                            <p class="text-xs font-normal text-slate-500">{{ substr($row->start_time, 0, 5) }}{{ $row->end_time ? '–' . substr($row->end_time, 0, 5) : '' }}</p>
-                                        @endif
+                                        <p class="text-xs font-normal text-slate-500">{{ $row->timeRangeLabel() ?? '-' }}</p>
                                     </th>
                                     <td class="py-3 pr-4">
                                         <p class="font-medium text-[#1E293B]">{{ $row->user?->displayName() ?? '-' }}</p>
@@ -156,11 +155,11 @@
                                     </td>
                                     <td class="py-3 text-right whitespace-nowrap">
                                         <div class="inline-flex items-center gap-2">
-                                            <a href="{{ route('pelatih.piket.edit', $row) }}" class="px-2.5 py-1.5 rounded-lg border border-slate-900/15 text-xs font-medium text-[#1E293B] hover:bg-slate-50">Edit</a>
+                                            <a href="{{ route('coach.duty_schedules.edit', $row) }}" class="px-2.5 py-1.5 rounded-lg border border-slate-900/15 text-xs font-medium text-[#1E293B] hover:bg-slate-50">Edit</a>
                                             <button
                                                 type="button"
                                                 data-confirm-delete
-                                                data-action="{{ route('pelatih.piket.destroy', $row) }}"
+                                                data-action="{{ route('coach.duty_schedules.destroy', $row) }}"
                                                 data-label="jadwal piket {{ $row->user?->displayName() }} ({{ $row->duty_date->format('d M Y') }})"
                                                 class="px-2.5 py-1.5 rounded-lg border border-red-200 text-xs font-medium text-[#B71C1C] hover:bg-red-50"
                                             >

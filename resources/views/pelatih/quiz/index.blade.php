@@ -14,7 +14,7 @@
         {{-- Buat Paket & Sesi Quiz --}}
         <section aria-labelledby="buat-quiz-heading" class="lg:col-span-4 bg-white rounded-2xl border border-slate-900/10 p-6 space-y-4 h-fit">
             <h2 id="buat-quiz-heading" class="font-display text-lg font-semibold text-[#1E293B]">Buat quiz &amp; token baru</h2>
-            <form action="{{ route('pelatih.quiz.store') }}" method="POST" class="space-y-4">
+            <form action="{{ route('coach.quizzes.store') }}" method="POST" class="space-y-4">
                 @csrf
                 <div>
                     <label for="material_id" class="block text-sm font-medium text-[#1E293B] mb-1">Materi terkait <span class="text-[#B71C1C]">*</span></label>
@@ -94,10 +94,10 @@
                             </p>
                         </div>
                         <div class="flex flex-wrap items-center gap-2 shrink-0">
-                            <a href="{{ route('pelatih.quiz.show', $quiz) }}" class="min-h-10 inline-flex items-center px-3.5 rounded-xl bg-[#1E293B] hover:bg-slate-800 text-white text-xs font-medium">
+                            <a href="{{ route('coach.quizzes.show', $quiz) }}" class="min-h-10 inline-flex items-center px-3.5 rounded-xl bg-[#1E293B] hover:bg-slate-800 text-white text-xs font-medium">
                                 Kelola Soal
                             </a>
-                            <a href="{{ route('pelatih.quiz.monitor', $quiz) }}" class="min-h-10 inline-flex items-center gap-1.5 px-3.5 rounded-xl bg-[#D32F2F] hover:bg-[#B71C1C] text-white text-xs font-medium">
+                            <a href="{{ route('coach.quizzes.monitor', $quiz) }}" class="min-h-10 inline-flex items-center gap-1.5 px-3.5 rounded-xl bg-[#D32F2F] hover:bg-[#B71C1C] text-white text-xs font-medium">
                                 <x-icon name="monitor" class="w-3.5 h-3.5" />
                                 <span>Live Monitor</span>
                             </a>

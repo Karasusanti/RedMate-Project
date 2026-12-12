@@ -80,4 +80,102 @@ document.addEventListener('DOMContentLoaded', () => {
             anim.goToAndPlay(0, true);
         });
     });
+
+    // Dynamic visibility for duty schedule start/end time when duty_type is ceremony (Upacara)
+    document.querySelectorAll('[data-duty-type-toggle]').forEach((select) => {
+        const form = select.closest('form');
+        const timeGroup = form?.querySelector('[data-duty-time-fields]');
+        if (!timeGroup) return;
+
+        const timeInputs = timeGroup.querySelectorAll('input[type="time"]');
+        const syncTimeVisibility = () => {
+            const isCeremony = select.value === 'ceremony';
+            timeGroup.classList.toggle('hidden', isCeremony);
+            timeGroup.setAttribute('aria-hidden', String(isCeremony));
+            timeInputs.forEach((input) => {
+                input.disabled = isCeremony;
+            });
+        };
+
+        syncTimeVisibility();
+        select.addEventListener('change', syncTimeVisibility);
+    });
+
+    // Dynamic question options (A & B default, + Tambah Pilihan up to E, synced answer key select)
+    document.querySelectorAll('[data-question-options-form]').forEach((form) => {
+        const optionalLetters = ['C', 'D', 'E'];
+        const addBtn = form.querySelector('[data-add-option-btn]');
+        const answerSelect = form.querySelector('[data-correct-answer-select]');
+        const groups = Object.fromEntries(
+            optionalLetters.map((letter) => [letter, form.querySelector(`[data-optional-option="${letter}"]`)])
+        );
+
+        const getActiveOptionalCount = () =>
+            optionalLetters.filter((letter) => groups[letter] && !groups[letter].classList.contains('hidden')).length;
+
+        const syncAnswerSelect = (activeCount) => {
+            if (!answerSelect) return;
+            const prevValue = answerSelect.value || 'A';
+            const allowed = ['A', 'B', ...optionalLetters.slice(0, activeCount)];
+            answerSelect.innerHTML = '';
+            allowed.forEach((letter) => {
+                const opt = document.createElement('option');
+                opt.value = letter;
+                opt.textContent = `Opsi ${letter}`;
+                answerSelect.appendChild(opt);
+            });
+            answerSelect.value = allowed.includes(prevValue) ? prevValue : allowed[allowed.length - 1];
+        };
+
+        const setActiveCount = (count) => {
+            optionalLetters.forEach((letter, idx) => {
+                const grp = groups[letter];
+                const input = grp?.querySelector('input');
+                if (!grp || !input) return;
+
+                const visible = idx < count;
+                grp.classList.toggle('hidden', !visible);
+                input.disabled = !visible;
+                input.required = visible;
+                if (!visible) {
+                    input.value = '';
+                }
+            });
+
+            if (addBtn) {
+                addBtn.classList.toggle('hidden', count >= optionalLetters.length);
+            }
+            syncAnswerSelect(count);
+        };
+
+        if (addBtn) {
+            addBtn.addEventListener('click', () => {
+                const current = getActiveOptionalCount();
+                if (current < optionalLetters.length) {
+                    const nextLetter = optionalLetters[current];
+                    setActiveCount(current + 1);
+                    groups[nextLetter]?.querySelector('input')?.focus();
+                }
+            });
+        }
+
+        form.querySelectorAll('[data-remove-option]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const removedLetter = btn.getAttribute('data-remove-option');
+                const current = getActiveOptionalCount();
+                const remainingValues = optionalLetters
+                    .slice(0, current)
+                    .filter((letter) => letter !== removedLetter)
+                    .map((letter) => groups[letter]?.querySelector('input')?.value ?? '');
+
+                setActiveCount(remainingValues.length);
+                remainingValues.forEach((val, idx) => {
+                    const input = groups[optionalLetters[idx]]?.querySelector('input');
+                    if (input) input.value = val;
+                });
+            });
+        });
+
+        setActiveCount(getActiveOptionalCount());
+    });
 });

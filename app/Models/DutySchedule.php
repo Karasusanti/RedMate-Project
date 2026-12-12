@@ -73,4 +73,23 @@ class DutySchedule extends Model
     {
         return self::statusOptions()[$this->status] ?? $this->status;
     }
+
+    public function isCeremony(): bool
+    {
+        return $this->duty_type === 'ceremony';
+    }
+
+    /**
+     * Format the duty time range, returning null for ceremony schedules or unset times.
+     */
+    public function timeRangeLabel(): ?string
+    {
+        if ($this->isCeremony() || ! $this->start_time) {
+            return null;
+        }
+
+        $start = substr($this->start_time, 0, 5);
+
+        return $this->end_time ? $start.'–'.substr($this->end_time, 0, 5) : $start;
+    }
 }

@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', '7 Materi Kepalangmerahan')
+@section('title', '7 Materi')
 
 @section('content')
 <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
@@ -13,7 +13,7 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-3">
-            <form method="GET" action="{{ route('materi.index') }}" class="flex items-center gap-2">
+            <form method="GET" action="{{ route('materials.index') }}" class="flex items-center gap-2">
                 <label for="search-materi" class="visually-hidden">Cari materi</label>
                 <input
                     type="search"
@@ -25,13 +25,13 @@
                 >
                 <button type="submit" class="min-h-10 px-3.5 rounded-lg bg-[#1E293B] text-white text-xs font-medium rm-transition">Cari</button>
                 @if(!empty($search))
-                    <a href="{{ route('materi.index') }}" class="min-h-10 inline-flex items-center px-3 rounded-lg border border-slate-900/15 text-xs text-slate-700 hover:bg-slate-50">Reset</a>
+                    <a href="{{ route('materials.index') }}" class="min-h-10 inline-flex items-center px-3 rounded-lg border border-slate-900/15 text-xs text-slate-700 hover:bg-slate-50">Reset</a>
                 @endif
             </form>
 
             @auth
                 @if(auth()->user()->isPelatih())
-                    <a href="{{ route('pelatih.materi.index') }}" class="min-h-10 inline-flex items-center gap-2 px-4 rounded-lg bg-[#D32F2F] hover:bg-[#B71C1C] text-white text-xs font-medium rm-transition">
+                    <a href="{{ route('coach.materials.index') }}" class="min-h-10 inline-flex items-center gap-2 px-4 rounded-lg bg-[#D32F2F] hover:bg-[#B71C1C] text-white text-xs font-medium rm-transition">
                         <x-icon name="pencil" class="w-3.5 h-3.5" />
                         <span>Kelola Materi</span>
                     </a>
@@ -68,7 +68,7 @@
                         </div>
 
                         <h2 class="font-display text-lg font-semibold text-[#1E293B]">
-                            <a href="{{ route('materi.show', $materi) }}" class="hover:text-[#D32F2F] rm-transition">{{ $materi->title }}</a>
+                            <a href="{{ route('materials.show', $materi) }}" class="hover:text-[#D32F2F] rm-transition">{{ $materi->title }}</a>
                         </h2>
 
                         @if($materi->content)
@@ -101,7 +101,7 @@
                         </a>
                     @endif
 
-                    <a href="{{ route('materi.show', $materi) }}" class="min-h-10 inline-flex items-center gap-2 px-4 rounded-lg border border-slate-900/15 bg-white hover:bg-slate-50 text-xs font-medium text-[#1E293B] rm-transition">
+                    <a href="{{ route('materials.show', $materi) }}" class="min-h-10 inline-flex items-center gap-2 px-4 rounded-lg border border-slate-900/15 bg-white hover:bg-slate-50 text-xs font-medium text-[#1E293B] rm-transition">
                         <span>Detail materi</span>
                         <x-icon name="arrow-right" class="w-3.5 h-3.5 text-slate-500" />
                     </a>

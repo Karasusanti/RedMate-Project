@@ -4,26 +4,27 @@
 
     if ($user?->isPelatih()) {
         $navItems = [
-            ['label' => 'Dashboard', 'route' => 'pelatih.dashboard', 'active' => 'pelatih.dashboard', 'icon' => 'layout-grid'],
-            ['label' => 'Kelola Materi', 'route' => 'pelatih.materi.index', 'active' => 'pelatih.materi.*', 'icon' => 'book'],
-            ['label' => 'Absensi', 'route' => 'pelatih.absensi.index', 'active' => 'pelatih.absensi.*', 'icon' => 'clipboard'],
-            ['label' => 'Jadwal Piket', 'route' => 'pelatih.piket.index', 'active' => 'pelatih.piket.*', 'icon' => 'clock'],
-            ['label' => 'Penilaian', 'route' => 'pelatih.penilaian.index', 'active' => 'pelatih.penilaian.*', 'icon' => 'award'],
-            ['label' => 'Quiz CBT', 'route' => 'pelatih.quiz.index', 'active' => 'pelatih.quiz.*', 'icon' => 'monitor'],
+            ['label' => 'Dashboard', 'route' => 'coach.dashboard', 'active' => 'coach.dashboard', 'icon' => 'layout-grid'],
+            ['label' => 'Pengguna', 'route' => 'coach.users.index', 'active' => 'coach.users.*', 'icon' => 'users'],
+            ['label' => 'Kelola Materi', 'route' => 'coach.materials.index', 'active' => 'coach.materials.*', 'icon' => 'book'],
+            ['label' => 'Absensi', 'route' => 'coach.attendances.index', 'active' => 'coach.attendances.*', 'icon' => 'clipboard'],
+            ['label' => 'Jadwal Piket', 'route' => 'coach.duty_schedules.index', 'active' => 'coach.duty_schedules.*', 'icon' => 'clock'],
+            ['label' => 'Penilaian', 'route' => 'coach.assessments.index', 'active' => 'coach.assessments.*', 'icon' => 'award'],
+            ['label' => 'Quiz', 'route' => 'coach.quizzes.index', 'active' => 'coach.quizzes.*', 'icon' => 'monitor'],
         ];
     } elseif ($user?->isMurid()) {
         $navItems = [
-            ['label' => 'Dashboard', 'route' => 'murid.dashboard', 'active' => 'murid.dashboard', 'icon' => 'layout-grid'],
-            ['label' => '7 Materi', 'route' => 'materi.index', 'active' => 'materi.*', 'icon' => 'book'],
-            ['label' => 'Quiz CBT', 'route' => 'murid.quiz.index', 'active' => 'murid.quiz.*', 'icon' => 'monitor'],
-            ['label' => 'Absensi', 'route' => 'murid.absensi.index', 'active' => 'murid.absensi.*', 'icon' => 'clipboard'],
-            ['label' => 'Jadwal Piket', 'route' => 'murid.piket.index', 'active' => 'murid.piket.*', 'icon' => 'clock'],
-            ['label' => 'Nilai', 'route' => 'murid.penilaian.index', 'active' => 'murid.penilaian.*', 'icon' => 'award'],
+            ['label' => 'Dashboard', 'route' => 'student.dashboard', 'active' => 'student.dashboard', 'icon' => 'layout-grid'],
+            ['label' => '7 Materi', 'route' => 'materials.index', 'active' => 'materials.*', 'icon' => 'book'],
+            ['label' => 'Quiz', 'route' => 'student.quizzes.index', 'active' => 'student.quizzes.*', 'icon' => 'monitor'],
+            ['label' => 'Absensi', 'route' => 'student.attendances.index', 'active' => 'student.attendances.*', 'icon' => 'clipboard'],
+            ['label' => 'Jadwal Piket', 'route' => 'student.duty_schedules.index', 'active' => 'student.duty_schedules.*', 'icon' => 'clock'],
+            ['label' => 'Nilai', 'route' => 'student.assessments.index', 'active' => 'student.assessments.*', 'icon' => 'award'],
         ];
     } else {
         $navItems = [
             ['label' => 'Beranda', 'route' => 'home', 'active' => 'home', 'icon' => 'layout-grid'],
-            ['label' => '7 Materi', 'route' => 'materi.index', 'active' => 'materi.*', 'icon' => 'book'],
+            ['label' => '7 Materi', 'route' => 'materials.index', 'active' => 'materials.*', 'icon' => 'book'],
         ];
     }
 

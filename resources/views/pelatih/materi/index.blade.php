@@ -10,7 +10,7 @@
             <h1 class="font-display text-2xl sm:text-3xl font-semibold text-[#1E293B] mt-1">Kelola Materi Kepalangmerahan</h1>
             <p class="text-sm text-slate-600 mt-1">Perbarui konten 7 materi baku, tambah sub-bab (parent_id), atau pulihkan materi yang terhapus</p>
         </div>
-        <a href="{{ route('pelatih.materi.create') }}" class="min-h-11 inline-flex items-center gap-2 px-4 rounded-xl bg-[#D32F2F] hover:bg-[#B71C1C] text-white text-sm font-medium rm-transition rm-btn">
+        <a href="{{ route('coach.materials.create') }}" class="min-h-11 inline-flex items-center gap-2 px-4 rounded-xl bg-[#D32F2F] hover:bg-[#B71C1C] text-white text-sm font-medium rm-transition rm-btn">
             <x-icon name="plus" class="w-4 h-4" />
             <span>Tambah Materi</span>
         </a>
@@ -40,12 +40,12 @@
                             <td class="py-3 pr-4 text-right tabular-nums text-slate-600">{{ $materi->attachments_count }}</td>
                             <td class="py-3 text-right whitespace-nowrap">
                                 <div class="inline-flex items-center gap-2">
-                                    <a href="{{ route('materi.show', $materi) }}" class="px-2.5 py-1.5 rounded-lg border border-slate-900/15 text-xs font-medium text-slate-700 hover:bg-slate-50">Pratinjau</a>
-                                    <a href="{{ route('pelatih.materi.edit', $materi) }}" class="px-2.5 py-1.5 rounded-lg border border-slate-900/15 text-xs font-medium text-[#1E293B] hover:bg-slate-50">Edit</a>
+                                    <a href="{{ route('materials.show', $materi) }}" class="px-2.5 py-1.5 rounded-lg border border-slate-900/15 text-xs font-medium text-slate-700 hover:bg-slate-50">Pratinjau</a>
+                                    <a href="{{ route('coach.materials.edit', $materi) }}" class="px-2.5 py-1.5 rounded-lg border border-slate-900/15 text-xs font-medium text-[#1E293B] hover:bg-slate-50">Edit</a>
                                     <button
                                         type="button"
                                         data-confirm-delete
-                                        data-action="{{ route('pelatih.materi.destroy', $materi) }}"
+                                        data-action="{{ route('coach.materials.destroy', $materi) }}"
                                         data-label="materi {{ $materi->title }}"
                                         class="px-2.5 py-1.5 rounded-lg border border-red-200 text-xs font-medium text-[#B71C1C] hover:bg-red-50"
                                     >
@@ -74,7 +74,7 @@
                             <p class="font-medium text-[#1E293B]">{{ $trashed->material_code }} — {{ $trashed->title }}</p>
                             <p class="text-xs text-slate-500">Dihapus pada {{ $trashed->deleted_at->format('d M Y H:i') }}</p>
                         </div>
-                        <form action="{{ route('pelatih.materi.restore', $trashed->id) }}" method="POST">
+                        <form action="{{ route('coach.materials.restore', $trashed->id) }}" method="POST">
                             @csrf
                             <button type="submit" class="min-h-10 inline-flex items-center gap-1.5 px-3 rounded-lg border border-slate-900/15 text-xs font-medium text-[#1E293B] hover:bg-slate-50">
                                 <x-icon name="rotate-ccw" class="w-3.5 h-3.5" />

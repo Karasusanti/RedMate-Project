@@ -7,7 +7,7 @@
     {{-- Asymmetric Hero Split --}}
     <section aria-labelledby="hero-heading" class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center pb-12 border-b border-slate-900/10">
         <div class="lg:col-span-6 space-y-6">
-            <p class="text-sm font-medium text-[#B71C1C]">Palang Merah Remaja &middot; Lintas Jenjang (SD, SMP, SMA/SMK)</p>
+            <p class="text-sm font-medium text-[#B71C1C]">Palang Merah Remaja &middot; Mula, Madya, Wira</p>
             <h1 id="hero-heading" class="font-display text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-[#1E293B] leading-[1.12]">
                 Pembelajaran kepalangmerahan dan manajemen latihan dalam satu tempat
             </h1>
@@ -15,7 +15,7 @@
                 Baca 7 materi standar PMI, kerjakan Quiz dengan token sesi, pantau jadwal piket UKS/upacara, serta lihat rekap absensi dan nilai praktik anggota.
             </p>
             <div class="flex flex-wrap items-center gap-3 pt-2">
-                <a href="{{ route('materi.index') }}" class="min-h-12 inline-flex items-center gap-2 px-6 rounded-xl bg-[#D32F2F] hover:bg-[#B71C1C] text-white font-medium text-sm rm-transition rm-btn rm-heartbeat">
+                <a href="{{ route('materials.index') }}" class="min-h-12 inline-flex items-center gap-2 px-6 rounded-xl bg-[#D32F2F] hover:bg-[#B71C1C] text-white font-medium text-sm rm-transition rm-btn rm-heartbeat">
                     <span>Pelajari Materi</span>
                     <x-icon name="arrow-right" class="w-4 h-4" />
                 </a>
@@ -94,5 +94,6 @@
             </article>
         </div>
     </section>
+
 </div>
 @endsection

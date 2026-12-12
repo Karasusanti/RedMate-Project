@@ -9,14 +9,17 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
-class MateriController extends Controller
+class MaterialController extends Controller
 {
     public function index(Request $request): View
     {
         $search = trim((string) $request->query('q', ''));
 
-        $materis = Material::roots()
-            ->with(['children', 'attachments'])
+        $materials = Material::roots()
+            ->with([
+                'children:id,parent_id,title,sort_order',
+                'attachments:id,material_id,file_type,file_path,description',
+            ])
             ->when($search !== '', function ($query) use ($search) {
                 $query->where(function ($sub) use ($search) {
                     $sub->where('title', 'like', "%{$search}%")
@@ -24,7 +27,7 @@ class MateriController extends Controller
                 });
             })
             ->orderBy('sort_order')
-            ->get();
+            ->get(['id', 'parent_id', 'material_code', 'title', 'content', 'sort_order']);
 
         $completedSubIds = [];
 
@@ -35,16 +38,26 @@ class MateriController extends Controller
                 ->all();
         }
 
-        return view('materi.index', compact('materis', 'completedSubIds', 'search'));
+        return view('materi.index', [
+            'materis' => $materials,
+            'completedSubIds' => $completedSubIds,
+            'search' => $search,
+        ]);
+
+        //  return view('materi.index', compact([
+        //     'materis',
+        //     'completedSubIds',
+        //     'search'
+        // ]));
     }
 
-    public function show(Request $request, Material $materi): View
+    public function show(Request $request, Material $material): View
     {
-        if ($materi->parent_id !== null) {
-            $materi = $materi->parent ?? $materi;
+        if ($material->parent_id !== null) {
+            $material = $material->parent ?? $material;
         }
 
-        $materi->load(['children', 'attachments', 'competencies']);
+        $material->load(['children', 'attachments', 'competencies']);
         $completedSubIds = [];
 
         if ($request->user()?->isMurid()) {
@@ -54,14 +67,17 @@ class MateriController extends Controller
                 ->all();
         }
 
-        return view('materi.show', compact('materi', 'completedSubIds'));
+        return view('materi.show', [
+            'materi' => $material,
+            'completedSubIds' => $completedSubIds,
+        ]);
     }
 
-    public function toggleProgres(Request $request, Material $subMateri): RedirectResponse
+    public function toggleProgress(Request $request, Material $subMaterial): RedirectResponse
     {
         $user = $request->user();
         $existing = ReadingProgress::where('user_id', $user->id)
-            ->where('material_id', $subMateri->id)
+            ->where('material_id', $subMaterial->id)
             ->first();
 
         if ($existing && $existing->status === 'completed') {
@@ -69,7 +85,7 @@ class MateriController extends Controller
             $msg = 'Status bab diubah ke sedang dibaca.';
         } else {
             ReadingProgress::updateOrCreate(
-                ['user_id' => $user->id, 'material_id' => $subMateri->id],
+                ['user_id' => $user->id, 'material_id' => $subMaterial->id],
                 ['status' => 'completed', 'completed_at' => now()]
             );
             $msg = 'Bab ditandai selesai dibaca.';
@@ -80,10 +96,13 @@ class MateriController extends Controller
 
     public function manage(): View
     {
-        $materis = Material::roots()->withCount(['children', 'attachments'])->orderBy('sort_order')->get();
-        $trashedMateris = Material::onlyTrashed()->roots()->orderBy('sort_order')->get();
+        $materials = Material::roots()->withCount(['children', 'attachments'])->orderBy('sort_order')->get();
+        $trashedMaterials = Material::onlyTrashed()->roots()->orderBy('sort_order')->get();
 
-        return view('pelatih.materi.index', compact('materis', 'trashedMateris'));
+        return view('pelatih.materi.index', [
+            'materis' => $materials,
+            'trashedMateris' => $trashedMaterials,
+        ]);
     }
 
     public function create(): View
@@ -102,52 +121,52 @@ class MateriController extends Controller
             'sort_order' => ['required', 'integer', 'min:1'],
         ]);
 
-        $materi = Material::create([
+        $material = Material::create([
             ...$validated,
             'parent_id' => null,
             'created_by' => $request->user()->id,
         ]);
 
-        return redirect()->route('pelatih.materi.edit', $materi)->with('success', 'Materi baru berhasil disimpan.');
+        return redirect()->route('coach.materials.edit', $material)->with('success', 'Materi baru berhasil disimpan.');
     }
 
-    public function edit(Material $materi): View
+    public function edit(Material $material): View
     {
-        $materi->load(['children', 'attachments']);
+        $material->load(['children', 'attachments']);
 
-        return view('pelatih.materi.edit', compact('materi'));
+        return view('pelatih.materi.edit', ['materi' => $material]);
     }
 
-    public function update(Request $request, Material $materi): RedirectResponse
+    public function update(Request $request, Material $material): RedirectResponse
     {
         $validated = $request->validate([
-            'material_code' => ['required', 'string', 'max:50', "unique:ms_materials,material_code,{$materi->id},id"],
+            'material_code' => ['required', 'string', 'max:50', "unique:ms_materials,material_code,{$material->id},id"],
             'title' => ['required', 'string', 'max:200'],
             'content' => ['required', 'string'],
             'sort_order' => ['required', 'integer', 'min:1'],
         ]);
 
-        $materi->update($validated);
+        $material->update($validated);
 
         return back()->with('success', 'Perubahan materi berhasil disimpan.');
     }
 
-    public function destroy(Material $materi): RedirectResponse
+    public function destroy(Material $material): RedirectResponse
     {
-        $materi->delete();
+        $material->delete();
 
-        return redirect()->route('pelatih.materi.index')->with('success', 'Materi berhasil dihapus (dapat dipulihkan).');
+        return redirect()->route('coach.materials.index')->with('success', 'Materi berhasil dihapus (dapat dipulihkan).');
     }
 
     public function restore(int $id): RedirectResponse
     {
-        $materi = Material::onlyTrashed()->findOrFail($id);
-        $materi->restore();
+        $material = Material::onlyTrashed()->findOrFail($id);
+        $material->restore();
 
-        return redirect()->route('pelatih.materi.index')->with('success', 'Materi berhasil dipulihkan.');
+        return redirect()->route('coach.materials.index')->with('success', 'Materi berhasil dipulihkan.');
     }
 
-    public function storeSubMateri(Request $request, Material $materi): RedirectResponse
+    public function storeSubMaterial(Request $request, Material $material): RedirectResponse
     {
         $validated = $request->validate([
             'material_code' => ['nullable', 'string', 'max:50', 'unique:ms_materials,material_code'],
@@ -156,7 +175,7 @@ class MateriController extends Controller
             'sort_order' => ['required', 'integer', 'min:1'],
         ]);
 
-        $materi->children()->create([
+        $material->children()->create([
             ...$validated,
             'created_by' => $request->user()->id,
         ]);
@@ -164,14 +183,14 @@ class MateriController extends Controller
         return back()->with('success', 'Sub-materi berhasil ditambahkan.');
     }
 
-    public function destroySubMateri(Material $subMateri): RedirectResponse
+    public function destroySubMaterial(Material $subMaterial): RedirectResponse
     {
-        $subMateri->delete();
+        $subMaterial->delete();
 
         return back()->with('success', 'Sub-materi dihapus.');
     }
 
-    public function storeLampiran(Request $request, Material $materi): RedirectResponse
+    public function storeAttachment(Request $request, Material $material): RedirectResponse
     {
         $validated = $request->validate([
             'file_type' => ['required', 'in:pdf,image,video,document,link'],
@@ -179,14 +198,14 @@ class MateriController extends Controller
             'description' => ['nullable', 'string', 'max:255'],
         ]);
 
-        $materi->attachments()->create($validated);
+        $material->attachments()->create($validated);
 
         return back()->with('success', 'Lampiran berhasil ditambahkan.');
     }
 
-    public function destroyLampiran(MaterialAttachment $lampiran): RedirectResponse
+    public function destroyAttachment(MaterialAttachment $attachment): RedirectResponse
     {
-        $lampiran->delete();
+        $attachment->delete();
 
         return back()->with('success', 'Lampiran dihapus.');
     }

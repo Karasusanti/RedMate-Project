@@ -43,6 +43,8 @@ class Question extends Model
     }
 
     /**
+     * Return active answer options keyed by letter.
+     *
      * @return array<string, string>
      */
     public function optionsArray(): array
@@ -50,12 +52,12 @@ class Question extends Model
         $options = [
             'A' => $this->option_a,
             'B' => $this->option_b,
-            'C' => $this->option_c,
-            'D' => $this->option_d,
         ];
 
-        if (filled($this->option_e)) {
-            $options['E'] = $this->option_e;
+        foreach (['C' => $this->option_c, 'D' => $this->option_d, 'E' => $this->option_e] as $letter => $text) {
+            if (filled($text)) {
+                $options[$letter] = $text;
+            }
         }
 
         return $options;

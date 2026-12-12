@@ -80,7 +80,7 @@
                     value="{{ old('grade_class') }}"
                     maxlength="50"
                     class="w-full min-h-12 px-3.5 rounded-xl border border-slate-300 text-base text-[#1E293B]"
-                    placeholder="XI PPLG 1"
+                    placeholder="PPLG XI-1"
                 >
                 @error('grade_class')
                     <p class="mt-1 text-xs text-[#B71C1C]">{{ $message }}</p>

@@ -6,7 +6,7 @@
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
     <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-slate-900/10">
         <div>
-            <a href="{{ route('pelatih.quiz.show', $quiz) }}" class="text-sm text-slate-600 hover:text-[#1E293B] underline underline-offset-4">Kembali ke Paket Quiz</a>
+            <a href="{{ route('coach.quizzes.show', $quiz) }}" class="text-sm text-slate-600 hover:text-[#1E293B] underline underline-offset-4">Kembali ke Paket Quiz</a>
             <div class="flex items-center gap-3 mt-2">
                 <h1 class="font-display text-2xl sm:text-3xl font-semibold text-[#1E293B]">Live Monitor: {{ $quiz->title }}</h1>
                 @if($quiz->session_status === 'ongoing')
@@ -22,7 +22,7 @@
             </p>
         </div>
 
-        <form action="{{ route('pelatih.quiz.status', $quiz) }}" method="POST" class="flex items-center gap-2">
+        <form action="{{ route('coach.quizzes.status', $quiz) }}" method="POST" class="flex items-center gap-2">
             @csrf
             @method('PATCH')
             <label for="session_status" class="visually-hidden">Ubah status sesi</label>
@@ -96,7 +96,7 @@
 @push('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', () => {
-    const endpoint = @json(route('pelatih.quiz.monitor.data', $quiz));
+    const endpoint = @json(route('coach.quizzes.monitor.data', $quiz));
     const tbody = document.getElementById('monitor-tbody');
     const statTotal = document.getElementById('stat-total');
     const statProgress = document.getElementById('stat-progress');

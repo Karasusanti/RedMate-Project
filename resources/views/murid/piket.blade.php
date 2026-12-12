@@ -55,9 +55,7 @@
                             <tr>
                                 <th scope="row" class="py-3 pr-4 font-medium text-[#1E293B] tabular-nums whitespace-nowrap">
                                     <p>{{ $item->duty_date->format('d M Y') }}</p>
-                                    @if($item->start_time)
-                                        <p class="text-xs font-normal text-slate-500">{{ substr($item->start_time, 0, 5) }}{{ $item->end_time ? '–' . substr($item->end_time, 0, 5) : '' }}</p>
-                                    @endif
+                                    <p class="text-xs font-normal text-slate-500">{{ $item->timeRangeLabel() ?? '-' }}</p>
                                 </th>
                                 <td class="py-3 pr-4 text-[#1E293B]">{{ $item->dutyTypeLabel() }}</td>
                                 <td class="py-3 pr-4">
@@ -91,8 +89,8 @@
                     </div>
                     <p class="text-xs text-slate-600 tabular-nums">
                         {{ $row->duty_date->format('d M Y') }}
-                        @if($row->start_time)
-                            &middot; {{ substr($row->start_time, 0, 5) }}{{ $row->end_time ? '–' . substr($row->end_time, 0, 5) : '' }}
+                        @if($timeRange = $row->timeRangeLabel())
+                            &middot; {{ $timeRange }}
                         @endif
                     </p>
                     @if($row->post_assignment)

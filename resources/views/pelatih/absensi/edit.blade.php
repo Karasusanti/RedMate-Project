@@ -5,11 +5,11 @@
 @section('content')
 <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
     <div>
-        <a href="{{ route('pelatih.absensi.index') }}" class="text-sm text-slate-600 hover:text-[#1E293B] underline underline-offset-4">Kembali ke Manajemen Absensi</a>
+        <a href="{{ route('coach.attendances.index') }}" class="text-sm text-slate-600 hover:text-[#1E293B] underline underline-offset-4">Kembali ke Manajemen Absensi</a>
         <h1 class="font-display text-2xl font-semibold text-[#1E293B] mt-2">Edit Sesi &amp; Status Kehadiran</h1>
     </div>
 
-    <form action="{{ route('pelatih.absensi.update', $sesi) }}" method="POST" class="bg-white rounded-2xl border border-slate-900/10 p-6 space-y-6">
+    <form action="{{ route('coach.attendances.update', $sesi) }}" method="POST" class="bg-white rounded-2xl border border-slate-900/10 p-6 space-y-6">
         @csrf
         @method('PUT')
 
@@ -82,7 +82,7 @@
         </div>
 
         <div class="flex justify-end gap-3 pt-2">
-            <a href="{{ route('pelatih.absensi.index') }}" class="min-h-11 inline-flex items-center px-4 rounded-xl border border-slate-900/15 text-sm font-medium text-slate-700 hover:bg-slate-50">Batal</a>
+            <a href="{{ route('coach.attendances.index') }}" class="min-h-11 inline-flex items-center px-4 rounded-xl border border-slate-900/15 text-sm font-medium text-slate-700 hover:bg-slate-50">Batal</a>
             <button type="submit" class="min-h-11 px-5 rounded-xl bg-[#D32F2F] hover:bg-[#B71C1C] text-white text-sm font-medium rm-transition rm-btn">Simpan Perubahan Absensi</button>
         </div>
     </form>

@@ -5,12 +5,12 @@
 @section('content')
 <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
     <div>
-        <a href="{{ route('pelatih.materi.index') }}" class="text-sm text-slate-600 hover:text-[#1E293B] underline underline-offset-4">Kembali ke Kelola Materi</a>
+        <a href="{{ route('coach.materials.index') }}" class="text-sm text-slate-600 hover:text-[#1E293B] underline underline-offset-4">Kembali ke Kelola Materi</a>
         <h1 class="font-display text-2xl font-semibold text-[#1E293B] mt-2">Edit Materi: {{ $materi->title }}</h1>
     </div>
 
     {{-- Form Utama Materi --}}
-    <form action="{{ route('pelatih.materi.update', $materi) }}" method="POST" class="bg-white rounded-2xl border border-slate-900/10 p-6 space-y-5">
+    <form action="{{ route('coach.materials.update', $materi) }}" method="POST" class="bg-white rounded-2xl border border-slate-900/10 p-6 space-y-5">
         @csrf
         @method('PUT')
 
@@ -48,7 +48,7 @@
                 <div class="p-4 rounded-xl border border-slate-900/10 space-y-2">
                     <div class="flex items-start justify-between gap-3">
                         <p class="text-sm font-semibold text-[#1E293B]">Bab {{ $sub->sort_order }}: {{ $sub->title }}</p>
-                        <form action="{{ route('pelatih.materi.sub.destroy', $sub) }}" method="POST">
+                        <form action="{{ route('coach.materials.sub.destroy', $sub) }}" method="POST">
                             @csrf
                             @method('DELETE')
                             <button type="submit" class="text-xs font-medium text-[#B71C1C] hover:underline">Hapus</button>
@@ -63,7 +63,7 @@
 
         <section aria-labelledby="add-sub-heading" class="lg:col-span-5 bg-white rounded-2xl border border-slate-900/10 p-6 space-y-4">
             <h2 id="add-sub-heading" class="font-display text-lg font-semibold text-[#1E293B]">Tambah sub-bab</h2>
-            <form action="{{ route('pelatih.materi.sub.store', $materi) }}" method="POST" class="space-y-4">
+            <form action="{{ route('coach.materials.sub.store', $materi) }}" method="POST" class="space-y-4">
                 @csrf
                 <div class="grid grid-cols-2 gap-3">
                     <div>
@@ -98,7 +98,7 @@
                         <span class="inline-block px-2 py-0.5 rounded bg-slate-100 text-xs font-medium text-slate-700 mr-2">{{ $lamp->fileTypeLabel() }}</span>
                         <span class="font-medium text-[#1E293B]">{{ $lamp->description ?? $lamp->file_path }}</span>
                     </div>
-                    <form action="{{ route('pelatih.materi.lampiran.destroy', $lamp) }}" method="POST">
+                    <form action="{{ route('coach.materials.attachments.destroy', $lamp) }}" method="POST">
                         @csrf
                         @method('DELETE')
                         <button type="submit" class="text-xs font-medium text-[#B71C1C] hover:underline shrink-0">Hapus</button>
@@ -111,7 +111,7 @@
 
         <section aria-labelledby="add-att-heading" class="lg:col-span-5 bg-white rounded-2xl border border-slate-900/10 p-6 space-y-4">
             <h2 id="add-att-heading" class="font-display text-lg font-semibold text-[#1E293B]">Tambah lampiran</h2>
-            <form action="{{ route('pelatih.materi.lampiran.store', $materi) }}" method="POST" class="space-y-3.5">
+            <form action="{{ route('coach.materials.attachments.store', $materi) }}" method="POST" class="space-y-3.5">
                 @csrf
                 <div>
                     <label for="file_type" class="block text-sm font-medium text-[#1E293B] mb-1">Tipe file</label>

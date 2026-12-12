@@ -19,12 +19,12 @@ class QuizController extends Controller
 {
     public function index(): View
     {
-        $quizzes = Quiz::with('material')
+        $quizzes = Quiz::with('material:id,material_code,title')
             ->withCount(['questions', 'attempts'])
             ->orderByDesc('id')
             ->get();
 
-        $materis = Material::roots()->orderBy('sort_order')->get();
+        $materis = Material::roots()->orderBy('sort_order')->get(['id', 'material_code', 'title', 'sort_order']);
 
         return view('pelatih.quiz.index', compact('quizzes', 'materis'));
     }
@@ -65,7 +65,7 @@ class QuizController extends Controller
             'created_by' => $request->user()->id,
         ]);
 
-        return redirect()->route('pelatih.quiz.show', $quiz)->with('success', "Paket & sesi quiz berhasil dibuat dengan token {$quiz->token_code}.");
+        return redirect()->route('coach.quizzes.show', $quiz)->with('success', "Paket & sesi quiz berhasil dibuat dengan token {$quiz->token_code}.");
     }
 
     public function show(Quiz $quiz): View
@@ -117,14 +117,19 @@ class QuizController extends Controller
             'points' => ['required', 'integer', 'min:1', 'max:100'],
             'option_a' => ['required', 'string'],
             'option_b' => ['required', 'string'],
-            'option_c' => ['required', 'string'],
-            'option_d' => ['required', 'string'],
+            'option_c' => ['nullable', 'string'],
+            'option_d' => ['nullable', 'string'],
             'option_e' => ['nullable', 'string'],
             'correct_answer' => ['required', 'in:A,B,C,D,E'],
         ]);
 
-        if ($validated['correct_answer'] === 'E' && blank($validated['option_e'] ?? null)) {
-            return back()->withErrors(['correct_answer' => 'Opsi E harus diisi jika kunci jawaban adalah E.'])->withInput();
+        $selectedKey = $validated['correct_answer'];
+        $selectedField = 'option_'.strtolower($selectedKey);
+
+        if (in_array($selectedKey, ['C', 'D', 'E'], true) && blank($validated[$selectedField] ?? null)) {
+            return back()
+                ->withErrors(['correct_answer' => "Pilihan {$selectedKey} harus diisi jika kunci jawaban adalah {$selectedKey}."])
+                ->withInput();
         }
 
         Question::create([
@@ -133,10 +138,10 @@ class QuizController extends Controller
             'question_image' => $validated['question_image'] ?? null,
             'option_a' => $validated['option_a'],
             'option_b' => $validated['option_b'],
-            'option_c' => $validated['option_c'],
-            'option_d' => $validated['option_d'],
+            'option_c' => filled($validated['option_c'] ?? null) ? $validated['option_c'] : null,
+            'option_d' => filled($validated['option_d'] ?? null) ? $validated['option_d'] : null,
             'option_e' => filled($validated['option_e'] ?? null) ? $validated['option_e'] : null,
-            'correct_answer' => $validated['correct_answer'],
+            'correct_answer' => $selectedKey,
             'points' => $validated['points'],
         ]);
 
@@ -187,7 +192,7 @@ class QuizController extends Controller
         ]);
     }
 
-    public function muridIndex(Request $request): View
+    public function studentIndex(Request $request): View
     {
         $attempts = QuizAttempt::with(['quiz.material'])
             ->where('user_id', $request->user()->id)
@@ -234,10 +239,10 @@ class QuizController extends Controller
         );
 
         if (in_array($attempt->status, ['completed', 'timed_out'], true)) {
-            return redirect()->route('murid.quiz.result', $attempt)->with('success', 'Anda sudah menyelesaikan sesi ujian ini.');
+            return redirect()->route('student.quizzes.result', $attempt)->with('success', 'Anda sudah menyelesaikan sesi ujian ini.');
         }
 
-        return redirect()->route('murid.quiz.take', $attempt);
+        return redirect()->route('student.quizzes.take', $attempt);
     }
 
     public function take(Request $request, QuizAttempt $attempt): View|RedirectResponse
@@ -247,7 +252,7 @@ class QuizController extends Controller
         }
 
         if (in_array($attempt->status, ['completed', 'timed_out'], true)) {
-            return redirect()->route('murid.quiz.result', $attempt);
+            return redirect()->route('student.quizzes.result', $attempt);
         }
 
         $attempt->load(['quiz.questions', 'answers']);
@@ -333,7 +338,7 @@ class QuizController extends Controller
             ]);
         }
 
-        return redirect()->route('murid.quiz.result', $attempt)->with('success', 'Jawaban ujian telah dikumpulkan.');
+        return redirect()->route('student.quizzes.result', $attempt)->with('success', 'Jawaban ujian telah dikumpulkan.');
     }
 
     public function result(Request $request, QuizAttempt $attempt): View

@@ -16,17 +16,17 @@ class UserSeeder extends Seeder
                 'username' => 'pelatih',
                 'password' => Hash::make('password123'),
                 'role' => 'pelatih',
-                'grade_class' => 'Pembina PMR Wira',
+                'grade_class' => 'Pembina PMR',
                 'is_active' => true,
             ]
         );
 
         $muridList = [
-            ['username' => 'murid01', 'email' => 'murid@redmate.sch.id', 'grade_class' => 'XI PPLG 1'],
-            ['username' => 'murid02', 'email' => 'ahmad@redmate.sch.id', 'grade_class' => 'XI TJKT 2'],
-            ['username' => 'murid03', 'email' => 'siti@redmate.sch.id', 'grade_class' => 'X DKV 1'],
-            ['username' => 'murid04', 'email' => 'dimas@redmate.sch.id', 'grade_class' => 'XI PPLG 2'],
-            ['username' => 'murid05', 'email' => 'zahra@redmate.sch.id', 'grade_class' => 'X PMN 1'],
+            ['username' => 'murid01', 'email' => 'murid@redmate.sch.id', 'grade_class' => 'PPLG XI-1'],
+            ['username' => 'murid02', 'email' => 'ahmad@redmate.sch.id', 'grade_class' => 'TJKT XI-2'],
+            ['username' => 'murid03', 'email' => 'siti@redmate.sch.id', 'grade_class' => 'DKV X-1'],
+            ['username' => 'murid04', 'email' => 'dimas@redmate.sch.id', 'grade_class' => 'PPLG XI-2'],
+            ['username' => 'murid05', 'email' => 'zahra@redmate.sch.id', 'grade_class' => 'PMN X-1'],
         ];
 
         foreach ($muridList as $item) {

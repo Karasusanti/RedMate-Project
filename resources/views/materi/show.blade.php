@@ -5,7 +5,7 @@
 @section('content')
 <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
     <nav aria-label="Breadcrumb" class="text-sm text-slate-500 flex items-center gap-2">
-        <a href="{{ route('materi.index') }}" class="hover:text-[#1E293B] underline underline-offset-4">7 Materi Kepalangmerahan</a>
+        <a href="{{ route('materials.index') }}" class="hover:text-[#1E293B] underline underline-offset-4">7 Materi Kepalangmerahan</a>
         <span aria-hidden="true">/</span>
         <span class="text-[#1E293B] font-medium">{{ $materi->material_code }}</span>
     </nav>
@@ -14,7 +14,7 @@
         <div class="flex flex-wrap items-center justify-between gap-3">
             <span class="text-xs font-semibold uppercase tracking-wider text-[#B71C1C] tabular-nums">{{ $materi->material_code }} &middot; Materi {{ $materi->sort_order }}</span>
             @if(auth()->check() && auth()->user()->isPelatih())
-                <a href="{{ route('pelatih.materi.edit', $materi) }}" class="min-h-10 inline-flex items-center gap-2 px-3.5 rounded-lg border border-slate-900/15 text-xs font-medium text-[#1E293B] hover:bg-slate-50">
+                <a href="{{ route('coach.materials.edit', $materi) }}" class="min-h-10 inline-flex items-center gap-2 px-3.5 rounded-lg border border-slate-900/15 text-xs font-medium text-[#1E293B] hover:bg-slate-50">
                     <x-icon name="pencil" class="w-3.5 h-3.5" />
                     <span>Edit materi &amp; berkas</span>
                 </a>
@@ -104,7 +104,7 @@
                         </h3>
 
                         @if(auth()->check() && auth()->user()->isMurid())
-                            <form action="{{ route('murid.materi.progres', $sub) }}" method="POST">
+                            <form action="{{ route('student.materials.progress', $sub) }}" method="POST">
                                 @csrf
                                 <button type="submit" class="min-h-10 inline-flex items-center gap-2 px-3.5 rounded-lg text-xs font-medium rm-transition {{ $isDone ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'border border-slate-900/15 text-slate-700 hover:bg-slate-50' }}">
                                     <x-icon name="check-circle" class="w-4 h-4" />

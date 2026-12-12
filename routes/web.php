@@ -1,19 +1,21 @@
 <?php
 
-use App\Http\Controllers\AbsensiController;
+use App\Http\Controllers\AssessmentController;
+use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DutyScheduleController;
 use App\Http\Controllers\HomeController;
-use App\Http\Controllers\MateriController;
-use App\Http\Controllers\PenilaianController;
+use App\Http\Controllers\MaterialController;
 use App\Http\Controllers\QuizController;
+use App\Http\Controllers\ReportExportController;
+use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
 // Public & Guest Read-Only Routes
 Route::get('/', [HomeController::class, 'index'])->name('home');
-Route::get('/materi', [MateriController::class, 'index'])->name('materi.index');
-Route::get('/materi/{materi}', [MateriController::class, 'show'])->name('materi.show');
+Route::get('/materials', [MaterialController::class, 'index'])->name('materials.index');
+Route::get('/materials/{material}', [MaterialController::class, 'show'])->name('materials.show');
 
 // Auth Routes
 Route::middleware('guest')->group(function () {
@@ -29,78 +31,92 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/dashboard', function () {
         return match (auth()->user()->role) {
-            'pelatih' => redirect()->route('pelatih.dashboard'),
-            'murid' => redirect()->route('murid.dashboard'),
-            default => redirect()->route('materi.index'),
+            'pelatih' => redirect()->route('coach.dashboard'),
+            'murid' => redirect()->route('student.dashboard'),
+            default => redirect()->route('materials.index'),
         };
     })->name('dashboard');
 });
 
-// Murid Routes
-Route::middleware(['auth', 'role:murid'])->prefix('murid')->name('murid.')->group(function () {
-    Route::get('/dashboard', [DashboardController::class, 'murid'])->name('dashboard');
-    Route::post('/materi/sub/{subMateri}/progres', [MateriController::class, 'toggleProgres'])->name('materi.progres');
+// Student Routes (role:murid)
+Route::middleware(['auth', 'role:murid'])->prefix('student')->name('student.')->group(function () {
+    Route::get('/dashboard', [DashboardController::class, 'student'])->name('dashboard');
+    Route::post('/materials/sub/{subMaterial}/progress', [MaterialController::class, 'toggleProgress'])->name('materials.progress');
 
-    Route::get('/absensi', [AbsensiController::class, 'muridIndex'])->name('absensi.index');
-    Route::get('/piket', [DutyScheduleController::class, 'muridIndex'])->name('piket.index');
-    Route::get('/penilaian', [PenilaianController::class, 'muridIndex'])->name('penilaian.index');
+    Route::get('/attendances', [AttendanceController::class, 'studentIndex'])->name('attendances.index');
+    Route::get('/duty-schedules', [DutyScheduleController::class, 'studentIndex'])->name('duty_schedules.index');
+    Route::get('/assessments', [AssessmentController::class, 'studentIndex'])->name('assessments.index');
 
-    Route::get('/quiz', [QuizController::class, 'muridIndex'])->name('quiz.index');
-    Route::post('/quiz/join', [QuizController::class, 'join'])->name('quiz.join');
-    Route::get('/quiz/attempt/{attempt}', [QuizController::class, 'take'])->name('quiz.take');
-    Route::post('/quiz/attempt/{attempt}/answer', [QuizController::class, 'saveAnswer'])->name('quiz.answer');
-    Route::post('/quiz/attempt/{attempt}/submit', [QuizController::class, 'submitAttempt'])->name('quiz.submit');
-    Route::get('/quiz/attempt/{attempt}/result', [QuizController::class, 'result'])->name('quiz.result');
+    Route::get('/quizzes', [QuizController::class, 'studentIndex'])->name('quizzes.index');
+    Route::post('/quizzes/join', [QuizController::class, 'join'])->name('quizzes.join');
+    Route::get('/quizzes/attempts/{attempt}', [QuizController::class, 'take'])->name('quizzes.take');
+    Route::post('/quizzes/attempts/{attempt}/answer', [QuizController::class, 'saveAnswer'])->name('quizzes.answer');
+    Route::post('/quizzes/attempts/{attempt}/submit', [QuizController::class, 'submitAttempt'])->name('quizzes.submit');
+    Route::get('/quizzes/attempts/{attempt}/result', [QuizController::class, 'result'])->name('quizzes.result');
 });
 
-// Pelatih Routes
-Route::middleware(['auth', 'role:pelatih'])->prefix('pelatih')->name('pelatih.')->group(function () {
-    Route::get('/dashboard', [DashboardController::class, 'pelatih'])->name('dashboard');
+// Coach Routes (role:pelatih)
+Route::middleware(['auth', 'role:pelatih'])->prefix('coach')->name('coach.')->group(function () {
+    Route::get('/dashboard', [DashboardController::class, 'coach'])->name('dashboard');
 
-    // Kelola 7 Materi + Sub-Materi (parent_id) + SoftDeletes Restore
-    Route::get('/materi', [MateriController::class, 'manage'])->name('materi.index');
-    Route::get('/materi/create', [MateriController::class, 'create'])->name('materi.create');
-    Route::post('/materi', [MateriController::class, 'store'])->name('materi.store');
-    Route::get('/materi/{materi}/edit', [MateriController::class, 'edit'])->name('materi.edit');
-    Route::put('/materi/{materi}', [MateriController::class, 'update'])->name('materi.update');
-    Route::delete('/materi/{materi}', [MateriController::class, 'destroy'])->name('materi.destroy');
-    Route::post('/materi/{id}/restore', [MateriController::class, 'restore'])->name('materi.restore');
-    Route::post('/materi/{materi}/sub', [MateriController::class, 'storeSubMateri'])->name('materi.sub.store');
-    Route::delete('/materi/sub/{subMateri}', [MateriController::class, 'destroySubMateri'])->name('materi.sub.destroy');
-    Route::post('/materi/{materi}/lampiran', [MateriController::class, 'storeLampiran'])->name('materi.lampiran.store');
-    Route::delete('/materi/lampiran/{lampiran}', [MateriController::class, 'destroyLampiran'])->name('materi.lampiran.destroy');
+    // Master Users (ms_users — CRUD Master without outgoing FK)
+    Route::get('/users', [UserController::class, 'index'])->name('users.index');
+    Route::post('/users', [UserController::class, 'store'])->name('users.store');
+    Route::get('/users/{user}/edit', [UserController::class, 'edit'])->name('users.edit');
+    Route::put('/users/{user}', [UserController::class, 'update'])->name('users.update');
+    Route::delete('/users/{user}', [UserController::class, 'destroy'])->name('users.destroy');
+    Route::post('/users/{id}/restore', [UserController::class, 'restore'])->name('users.restore');
 
-    // Absensi Full CRUD + Restore
-    Route::get('/absensi', [AbsensiController::class, 'index'])->name('absensi.index');
-    Route::post('/absensi', [AbsensiController::class, 'store'])->name('absensi.store');
-    Route::get('/absensi/{sesi}/edit', [AbsensiController::class, 'edit'])->name('absensi.edit');
-    Route::put('/absensi/{sesi}', [AbsensiController::class, 'update'])->name('absensi.update');
-    Route::delete('/absensi/{sesi}', [AbsensiController::class, 'destroy'])->name('absensi.destroy');
-    Route::post('/absensi/{id}/restore', [AbsensiController::class, 'restore'])->name('absensi.restore');
+    // Materials + Sub-Materials (parent_id) + Attachments + SoftDeletes Restore
+    Route::get('/materials', [MaterialController::class, 'manage'])->name('materials.index');
+    Route::get('/materials/create', [MaterialController::class, 'create'])->name('materials.create');
+    Route::post('/materials', [MaterialController::class, 'store'])->name('materials.store');
+    Route::get('/materials/{material}/edit', [MaterialController::class, 'edit'])->name('materials.edit');
+    Route::put('/materials/{material}', [MaterialController::class, 'update'])->name('materials.update');
+    Route::delete('/materials/{material}', [MaterialController::class, 'destroy'])->name('materials.destroy');
+    Route::post('/materials/{id}/restore', [MaterialController::class, 'restore'])->name('materials.restore');
+    Route::post('/materials/{material}/sub', [MaterialController::class, 'storeSubMaterial'])->name('materials.sub.store');
+    Route::delete('/materials/sub/{subMaterial}', [MaterialController::class, 'destroySubMaterial'])->name('materials.sub.destroy');
+    Route::post('/materials/{material}/attachments', [MaterialController::class, 'storeAttachment'])->name('materials.attachments.store');
+    Route::delete('/materials/attachments/{attachment}', [MaterialController::class, 'destroyAttachment'])->name('materials.attachments.destroy');
 
-    // Jadwal Piket UKS / Upacara (tb_duty_schedules) Full CRUD
-    Route::get('/piket', [DutyScheduleController::class, 'index'])->name('piket.index');
-    Route::post('/piket', [DutyScheduleController::class, 'store'])->name('piket.store');
-    Route::get('/piket/{dutySchedule}/edit', [DutyScheduleController::class, 'edit'])->name('piket.edit');
-    Route::put('/piket/{dutySchedule}', [DutyScheduleController::class, 'update'])->name('piket.update');
-    Route::delete('/piket/{dutySchedule}', [DutyScheduleController::class, 'destroy'])->name('piket.destroy');
+    // Attendance Sessions & Attendances Full CRUD + Restore
+    Route::get('/attendances', [AttendanceController::class, 'index'])->name('attendances.index');
+    Route::post('/attendances', [AttendanceController::class, 'store'])->name('attendances.store');
+    Route::get('/attendances/{session}/edit', [AttendanceController::class, 'edit'])->name('attendances.edit');
+    Route::put('/attendances/{session}', [AttendanceController::class, 'update'])->name('attendances.update');
+    Route::delete('/attendances/{session}', [AttendanceController::class, 'destroy'])->name('attendances.destroy');
+    Route::post('/attendances/{id}/restore', [AttendanceController::class, 'restore'])->name('attendances.restore');
+    Route::get('/attendances/export/excel', [ReportExportController::class, 'exportAttendancesExcel'])->name('attendances.export.excel');
+    Route::get('/attendances/export/pdf', [ReportExportController::class, 'exportAttendancesPdf'])->name('attendances.export.pdf');
 
-    // Penilaian Full CRUD + Restore
-    Route::get('/penilaian', [PenilaianController::class, 'index'])->name('penilaian.index');
-    Route::post('/penilaian', [PenilaianController::class, 'store'])->name('penilaian.store');
-    Route::get('/penilaian/{penilaian}/edit', [PenilaianController::class, 'edit'])->name('penilaian.edit');
-    Route::put('/penilaian/{penilaian}', [PenilaianController::class, 'update'])->name('penilaian.update');
-    Route::delete('/penilaian/{penilaian}', [PenilaianController::class, 'destroy'])->name('penilaian.destroy');
-    Route::post('/penilaian/{id}/restore', [PenilaianController::class, 'restore'])->name('penilaian.restore');
+    // Duty Schedules (tb_duty_schedules) Full CRUD
+    Route::get('/duty-schedules', [DutyScheduleController::class, 'index'])->name('duty_schedules.index');
+    Route::post('/duty-schedules', [DutyScheduleController::class, 'store'])->name('duty_schedules.store');
+    Route::get('/duty-schedules/{dutySchedule}/edit', [DutyScheduleController::class, 'edit'])->name('duty_schedules.edit');
+    Route::put('/duty-schedules/{dutySchedule}', [DutyScheduleController::class, 'update'])->name('duty_schedules.update');
+    Route::delete('/duty-schedules/{dutySchedule}', [DutyScheduleController::class, 'destroy'])->name('duty_schedules.destroy');
 
-    // Quiz & Live Monitor (ms_quizzes + ms_questions)
-    Route::get('/quiz', [QuizController::class, 'index'])->name('quiz.index');
-    Route::post('/quiz', [QuizController::class, 'store'])->name('quiz.store');
-    Route::get('/quiz/{quiz}', [QuizController::class, 'show'])->name('quiz.show');
-    Route::patch('/quiz/{quiz}/status', [QuizController::class, 'updateStatus'])->name('quiz.status');
-    Route::post('/quiz/{quiz}/questions', [QuizController::class, 'storeQuestion'])->name('quiz.questions.store');
-    Route::delete('/quiz/questions/{question}', [QuizController::class, 'destroyQuestion'])->name('quiz.questions.destroy');
-    Route::get('/quiz/{quiz}/monitor', [QuizController::class, 'monitor'])->name('quiz.monitor');
-    Route::get('/quiz/{quiz}/monitor-data', [QuizController::class, 'monitorData'])->name('quiz.monitor.data');
-    Route::get('/quiz/attempt/{attempt}/result', [QuizController::class, 'result'])->name('quiz.result');
+    // Assessments Full CRUD + Restore
+    Route::get('/assessments', [AssessmentController::class, 'index'])->name('assessments.index');
+    Route::post('/assessments', [AssessmentController::class, 'store'])->name('assessments.store');
+    Route::get('/assessments/{assessment}/edit', [AssessmentController::class, 'edit'])->name('assessments.edit');
+    Route::put('/assessments/{assessment}', [AssessmentController::class, 'update'])->name('assessments.update');
+    Route::delete('/assessments/{assessment}', [AssessmentController::class, 'destroy'])->name('assessments.destroy');
+    Route::post('/assessments/{id}/restore', [AssessmentController::class, 'restore'])->name('assessments.restore');
+    Route::get('/assessments/export/excel', [ReportExportController::class, 'exportAssessmentsExcel'])->name('assessments.export.excel');
+    Route::get('/assessments/export/pdf', [ReportExportController::class, 'exportAssessmentsPdf'])->name('assessments.export.pdf');
+
+    // Quizzes  & Live Monitor (ms_quizzes + ms_questions)
+    Route::get('/quizzes', [QuizController::class, 'index'])->name('quizzes.index');
+    Route::post('/quizzes', [QuizController::class, 'store'])->name('quizzes.store');
+    Route::get('/quizzes/{quiz}', [QuizController::class, 'show'])->name('quizzes.show');
+    Route::patch('/quizzes/{quiz}/status', [QuizController::class, 'updateStatus'])->name('quizzes.status');
+    Route::post('/quizzes/{quiz}/questions', [QuizController::class, 'storeQuestion'])->name('quizzes.questions.store');
+    Route::delete('/quizzes/questions/{question}', [QuizController::class, 'destroyQuestion'])->name('quizzes.questions.destroy');
+    Route::get('/quizzes/{quiz}/monitor', [QuizController::class, 'monitor'])->name('quizzes.monitor');
+    Route::get('/quizzes/{quiz}/monitor-data', [QuizController::class, 'monitorData'])->name('quizzes.monitor.data');
+    Route::get('/quizzes/{quiz}/export/excel', [ReportExportController::class, 'exportQuizExcel'])->name('quizzes.export.excel');
+    Route::get('/quizzes/{quiz}/export/pdf', [ReportExportController::class, 'exportQuizPdf'])->name('quizzes.export.pdf');
+    Route::get('/quizzes/attempts/{attempt}/result', [QuizController::class, 'result'])->name('quizzes.result');
 });

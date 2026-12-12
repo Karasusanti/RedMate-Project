@@ -14,7 +14,7 @@
             </p>
         </div>
 
-        <form action="{{ route('murid.quiz.join') }}" method="POST" class="flex items-stretch gap-2">
+        <form action="{{ route('student.quizzes.join') }}" method="POST" class="flex items-stretch gap-2">
             @csrf
             <label for="quick-token" class="visually-hidden">Kode token ujian</label>
             <input
@@ -65,7 +65,7 @@
         <section aria-labelledby="materi-progress-heading" class="lg:col-span-7 bg-white rounded-2xl border border-slate-900/10 p-6">
             <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-900/10">
                 <h2 id="materi-progress-heading" class="font-display text-base font-semibold text-[#1E293B]">7 Materi Kepalangmerahan</h2>
-                <a href="{{ route('materi.index') }}" class="text-xs font-medium text-[#B71C1C] hover:underline">Lihat semua</a>
+                <a href="{{ route('materials.index') }}" class="text-xs font-medium text-[#B71C1C] hover:underline">Lihat semua</a>
             </div>
             <ul class="divide-y divide-slate-900/5">
                 @foreach($materis as $materi)
@@ -77,7 +77,7 @@
                                 <p class="text-xs text-slate-500 tabular-nums">{{ $materi->material_code }} &middot; {{ $materi->children->count() }} sub-bab</p>
                             </div>
                         </div>
-                        <a href="{{ route('materi.show', $materi) }}" class="text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-900/15 hover:bg-slate-50 text-[#1E293B] shrink-0">Buka</a>
+                        <a href="{{ route('materials.show', $materi) }}" class="text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-900/15 hover:bg-slate-50 text-[#1E293B] shrink-0">Buka</a>
                     </li>
                 @endforeach
             </ul>
@@ -87,7 +87,7 @@
             <section aria-labelledby="piket-mendatang-heading" class="bg-white rounded-2xl border border-slate-900/10 p-6">
                 <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-900/10">
                     <h2 id="piket-mendatang-heading" class="font-display text-base font-semibold text-[#1E293B]">Jadwal piket saya</h2>
-                    <a href="{{ route('murid.piket.index') }}" class="text-xs font-medium text-[#B71C1C] hover:underline">Semua jadwal</a>
+                    <a href="{{ route('student.duty_schedules.index') }}" class="text-xs font-medium text-[#B71C1C] hover:underline">Semua jadwal</a>
                 </div>
 
                 @forelse($upcomingDuties as $duty)
@@ -96,8 +96,8 @@
                             <p class="text-sm font-medium text-[#1E293B]">{{ $duty->dutyTypeLabel() }}</p>
                             <p class="text-xs text-slate-500 mt-0.5 tabular-nums">
                                 {{ $duty->duty_date->format('d M Y') }}
-                                @if($duty->start_time)
-                                    &middot; {{ substr($duty->start_time, 0, 5) }}{{ $duty->end_time ? '–' . substr($duty->end_time, 0, 5) : '' }}
+                                @if($timeRange = $duty->timeRangeLabel())
+                                    &middot; {{ $timeRange }}
                                 @endif
                             </p>
                             @if($duty->post_assignment)
@@ -114,7 +114,7 @@
             <section aria-labelledby="nilai-terbaru-heading" class="bg-white rounded-2xl border border-slate-900/10 p-6">
                 <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-900/10">
                     <h2 id="nilai-terbaru-heading" class="font-display text-base font-semibold text-[#1E293B]">Penilaian kompetensi terbaru</h2>
-                    <a href="{{ route('murid.penilaian.index') }}" class="text-xs font-medium text-[#B71C1C] hover:underline">Semua nilai</a>
+                    <a href="{{ route('student.assessments.index') }}" class="text-xs font-medium text-[#B71C1C] hover:underline">Semua nilai</a>
                 </div>
 
                 @forelse($penilaianList->take(4) as $nilai)

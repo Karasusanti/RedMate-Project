@@ -30,11 +30,11 @@
         @php $answerByQ = $attempt->answers->keyBy('question_id'); @endphp
         @foreach($attempt->quiz->questions as $idx => $q)
             @php $ans = $answerByQ->get($q->id); @endphp
-            <article class="bg-white rounded-2xl border border-slate-900/10 p-5 space-y-2">
-                <p class="text-sm font-semibold text-[#1E293B]">
+            <article class="bg-white rounded-2xl border border-slate-900/10 p-5 space-y-2 overflow-hidden min-w-0">
+                <p class="text-sm font-semibold text-[#1E293B] break-words [overflow-wrap:anywhere]">
                     <span class="tabular-nums mr-1">{{ $idx + 1 }}.</span> {{ $q->question_text }}
                 </p>
-                <p class="text-xs text-slate-600">
+                <p class="text-xs text-slate-600 break-words [overflow-wrap:anywhere]">
                     Jawaban Anda:
                     @if($ans && $ans->selected_option)
                         <span class="font-medium {{ $ans->is_correct ? 'text-emerald-700' : 'text-[#B71C1C]' }}">
@@ -50,7 +50,7 @@
     </div>
 
     <div>
-        <a href="{{ route('murid.quiz.index') }}" class="min-h-11 inline-flex items-center px-4 rounded-xl border border-slate-900/15 bg-white hover:bg-slate-50 text-sm font-medium text-[#1E293B]">
+        <a href="{{ route('student.quizzes.index') }}" class="min-h-11 inline-flex items-center px-4 rounded-xl border border-slate-900/15 bg-white hover:bg-slate-50 text-sm font-medium text-[#1E293B]">
             Kembali ke halaman Quiz
         </a>
     </div>

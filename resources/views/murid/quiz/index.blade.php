@@ -13,7 +13,7 @@
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <section aria-labelledby="join-token-heading" class="lg:col-span-5 bg-white rounded-2xl border border-slate-900/10 p-6 space-y-4">
             <h2 id="join-token-heading" class="font-display text-lg font-semibold text-[#1E293B]">Masuk ruang ujian</h2>
-            <form action="{{ route('murid.quiz.join') }}" method="POST" class="space-y-4">
+            <form action="{{ route('student.quizzes.join') }}" method="POST" class="space-y-4">
                 @csrf
                 <div>
                     <label for="token_code" class="block text-sm font-medium text-[#1E293B] mb-1.5">
@@ -84,9 +84,9 @@
                                 <td class="py-3 pr-4 text-right font-semibold tabular-nums text-[#1E293B]">{{ $att->total_score }}</td>
                                 <td class="py-3 text-right">
                                     @if($isDone)
-                                        <a href="{{ route('murid.quiz.result', $att) }}" class="text-xs font-medium text-[#B71C1C] hover:underline">Lihat hasil</a>
+                                        <a href="{{ route('student.quizzes.result', $att) }}" class="text-xs font-medium text-[#B71C1C] hover:underline">Lihat hasil</a>
                                     @else
-                                        <a href="{{ route('murid.quiz.take', $att) }}" class="text-xs font-medium text-[#B71C1C] hover:underline">Lanjutkan</a>
+                                        <a href="{{ route('student.quizzes.take', $att) }}" class="text-xs font-medium text-[#B71C1C] hover:underline">Lanjutkan</a>
                                     @endif
                                 </td>
                             </tr>

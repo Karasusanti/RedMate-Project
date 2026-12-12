@@ -12,14 +12,14 @@
         </div>
 
         <div class="flex flex-wrap gap-2">
-            <a href="{{ route('pelatih.absensi.index') }}" class="min-h-11 inline-flex items-center gap-2 px-4 rounded-xl bg-[#D32F2F] hover:bg-[#B71C1C] text-white text-sm font-medium rm-transition rm-btn rm-heartbeat">
+            <a href="{{ route('coach.attendances.index') }}" class="min-h-11 inline-flex items-center gap-2 px-4 rounded-xl bg-[#D32F2F] hover:bg-[#B71C1C] text-white text-sm font-medium rm-transition rm-btn rm-heartbeat">
                 <x-icon name="plus" class="w-4 h-4" />
                 <span>Catat Absensi</span>
             </a>
-            <a href="{{ route('pelatih.piket.index') }}" class="min-h-11 inline-flex items-center gap-2 px-4 rounded-xl bg-[#FBC02D] hover:bg-[#F9A825] text-[#1E293B] text-sm font-medium rm-transition rm-btn">
+            <a href="{{ route('coach.duty_schedules.index') }}" class="min-h-11 inline-flex items-center gap-2 px-4 rounded-xl bg-[#FBC02D] hover:bg-[#F9A825] text-[#1E293B] text-sm font-medium rm-transition rm-btn">
                 <span>Jadwal Piket</span>
             </a>
-            <a href="{{ route('pelatih.penilaian.index') }}" class="min-h-11 inline-flex items-center gap-2 px-4 rounded-xl border border-slate-900/15 bg-white hover:bg-slate-50 text-[#1E293B] text-sm font-medium rm-transition">
+            <a href="{{ route('coach.assessments.index') }}" class="min-h-11 inline-flex items-center gap-2 px-4 rounded-xl border border-slate-900/15 bg-white hover:bg-slate-50 text-[#1E293B] text-sm font-medium rm-transition">
                 <span>Input Penilaian</span>
             </a>
         </div>
@@ -56,7 +56,7 @@
         <section aria-labelledby="recent-absensi-heading" class="lg:col-span-7 bg-white rounded-2xl border border-slate-900/10 p-6">
             <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-900/10">
                 <h2 id="recent-absensi-heading" class="font-display text-base font-semibold text-[#1E293B]">Sesi absensi terbaru</h2>
-                <a href="{{ route('pelatih.absensi.index') }}" class="text-xs font-medium text-[#B71C1C] hover:underline">Kelola semua</a>
+                <a href="{{ route('coach.attendances.index') }}" class="text-xs font-medium text-[#B71C1C] hover:underline">Kelola semua</a>
             </div>
             <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="recent-absensi-heading">
                 <table class="w-full text-left border-collapse text-sm">
@@ -73,7 +73,7 @@
                             <tr>
                                 <th scope="row" class="py-3 pr-4 font-medium text-[#1E293B] tabular-nums whitespace-nowrap">{{ $sesi->date->format('d M Y') }}</th>
                                 <td class="py-3 pr-4">
-                                    <a href="{{ route('pelatih.absensi.edit', $sesi) }}" class="font-medium text-[#1E293B] hover:text-[#B71C1C]">{{ $sesi->session_name }}</a>
+                                    <a href="{{ route('coach.attendances.edit', $sesi) }}" class="font-medium text-[#1E293B] hover:text-[#B71C1C]">{{ $sesi->session_name }}</a>
                                 </td>
                                 <td class="py-3 pr-4 text-slate-600">{{ $sesi->activity_type ?? '-' }}</td>
                                 <td class="py-3 text-right tabular-nums text-slate-700">{{ $sesi->attendances_count }} murid</td>
@@ -93,7 +93,7 @@
             <section aria-labelledby="live-quiz-heading" class="bg-white rounded-2xl border border-slate-900/10 p-6 space-y-3">
                 <div class="flex items-center justify-between pb-3 border-b border-slate-900/10">
                     <h2 id="live-quiz-heading" class="font-display text-base font-semibold text-[#1E293B]">Sesi Quiz berlangsung</h2>
-                    <a href="{{ route('pelatih.quiz.index') }}" class="text-xs font-medium text-[#B71C1C] hover:underline">Kelola Quiz</a>
+                    <a href="{{ route('coach.quizzes.index') }}" class="text-xs font-medium text-[#B71C1C] hover:underline">Kelola Quiz</a>
                 </div>
                 @forelse($sesiQuizAktif as $quiz)
                     <div class="rounded-xl bg-slate-50 border border-slate-900/10 p-3.5 flex items-center justify-between gap-3">
@@ -101,7 +101,7 @@
                             <p class="text-sm font-medium text-[#1E293B] truncate">{{ $quiz->title }}</p>
                             <p class="text-xs text-slate-500 tabular-nums">Token: <strong class="text-[#B71C1C]">{{ $quiz->token_code }}</strong></p>
                         </div>
-                        <a href="{{ route('pelatih.quiz.monitor', $quiz) }}" class="min-h-9 inline-flex items-center gap-1.5 px-3 rounded-lg bg-[#D32F2F] hover:bg-[#B71C1C] text-white text-xs font-medium shrink-0">
+                        <a href="{{ route('coach.quizzes.monitor', $quiz) }}" class="min-h-9 inline-flex items-center gap-1.5 px-3 rounded-lg bg-[#D32F2F] hover:bg-[#B71C1C] text-white text-xs font-medium shrink-0">
                             <x-icon name="monitor" class="w-3.5 h-3.5" />
                             <span>Live Monitor</span>
                         </a>
@@ -114,7 +114,7 @@
             <section aria-labelledby="upcoming-duty-heading" class="bg-white rounded-2xl border border-slate-900/10 p-6 space-y-3">
                 <div class="flex items-center justify-between pb-3 border-b border-slate-900/10">
                     <h2 id="upcoming-duty-heading" class="font-display text-base font-semibold text-[#1E293B]">Jadwal piket mendatang</h2>
-                    <a href="{{ route('pelatih.piket.index') }}" class="text-xs font-medium text-[#B71C1C] hover:underline">Kelola piket</a>
+                    <a href="{{ route('coach.duty_schedules.index') }}" class="text-xs font-medium text-[#B71C1C] hover:underline">Kelola piket</a>
                 </div>
                 <ul class="divide-y divide-slate-900/5 text-xs">
                     @forelse($upcomingDuties as $duty)

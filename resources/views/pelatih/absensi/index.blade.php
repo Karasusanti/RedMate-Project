@@ -4,10 +4,20 @@
 
 @section('content')
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-    <div class="pb-6 border-b border-slate-900/10">
-        <p class="text-sm font-medium text-[#B71C1C]">Kehadiran Anggota</p>
-        <h1 class="font-display text-2xl sm:text-3xl font-semibold text-[#1E293B] mt-1">Manajemen Absensi Kegiatan</h1>
-        <p class="text-sm text-slate-600 mt-1">Buat sesi pertemuan baru, catat kehadiran murid, serta edit atau pulihkan sesi absensi</p>
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-slate-900/10">
+        <div>
+            <p class="text-sm font-medium text-[#B71C1C]">Kehadiran Anggota</p>
+            <h1 class="font-display text-2xl sm:text-3xl font-semibold text-[#1E293B] mt-1">Manajemen Absensi Kegiatan</h1>
+            <p class="text-sm text-slate-600 mt-1">Buat sesi pertemuan baru, catat kehadiran murid, serta edit atau pulihkan sesi absensi</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <a href="{{ route('coach.attendances.export.excel') }}" class="min-h-10 inline-flex items-center px-3.5 rounded-xl border border-slate-900/15 bg-white hover:bg-slate-50 text-xs font-medium text-[#1E293B] rm-transition">
+                Export Excel
+            </a>
+            <a href="{{ route('coach.attendances.export.pdf') }}" class="min-h-10 inline-flex items-center px-3.5 rounded-xl bg-[#1E293B] hover:bg-slate-800 text-white text-xs font-medium rm-transition">
+                Export PDF
+            </a>
+        </div>
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -15,7 +25,7 @@
         <section aria-labelledby="buat-sesi-heading" class="lg:col-span-5 bg-white rounded-2xl border border-slate-900/10 p-6 space-y-5">
             <h2 id="buat-sesi-heading" class="font-display text-lg font-semibold text-[#1E293B]">Buat sesi absensi baru</h2>
 
-            <form action="{{ route('pelatih.absensi.store') }}" method="POST" class="space-y-4">
+            <form action="{{ route('coach.attendances.store') }}" method="POST" class="space-y-4">
                 @csrf
 
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -104,11 +114,11 @@
                                     </td>
                                     <td class="py-3 text-right whitespace-nowrap">
                                         <div class="inline-flex items-center gap-2">
-                                            <a href="{{ route('pelatih.absensi.edit', $sesi) }}" class="px-2.5 py-1.5 rounded-lg border border-slate-900/15 text-xs font-medium text-[#1E293B] hover:bg-slate-50">Edit</a>
+                                            <a href="{{ route('coach.attendances.edit', $sesi) }}" class="px-2.5 py-1.5 rounded-lg border border-slate-900/15 text-xs font-medium text-[#1E293B] hover:bg-slate-50">Edit</a>
                                             <button
                                                 type="button"
                                                 data-confirm-delete
-                                                data-action="{{ route('pelatih.absensi.destroy', $sesi) }}"
+                                                data-action="{{ route('coach.attendances.destroy', $sesi) }}"
                                                 data-label="sesi {{ $sesi->session_name }}"
                                                 class="px-2.5 py-1.5 rounded-lg border border-red-200 text-xs font-medium text-[#B71C1C] hover:bg-red-50"
                                             >
@@ -137,7 +147,7 @@
                                     <p class="font-medium text-[#1E293B]">{{ $tr->session_name }}</p>
                                     <p class="text-xs text-slate-500 tabular-nums">{{ $tr->date->format('d M Y') }}</p>
                                 </div>
-                                <form action="{{ route('pelatih.absensi.restore', $tr->id) }}" method="POST">
+                                <form action="{{ route('coach.attendances.restore', $tr->id) }}" method="POST">
                                     @csrf
                                     <button type="submit" class="min-h-9 inline-flex items-center gap-1.5 px-3 rounded-lg border border-slate-900/15 text-xs font-medium text-[#1E293B] hover:bg-slate-50">
                                         <x-icon name="rotate-ccw" class="w-3.5 h-3.5" />

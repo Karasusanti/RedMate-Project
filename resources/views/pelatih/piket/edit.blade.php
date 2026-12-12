@@ -5,11 +5,11 @@
 @section('content')
 <div class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
     <div>
-        <a href="{{ route('pelatih.piket.index') }}" class="text-sm text-slate-600 hover:text-[#1E293B] underline underline-offset-4">Kembali ke Manajemen Jadwal Piket</a>
+        <a href="{{ route('coach.duty_schedules.index') }}" class="text-sm text-slate-600 hover:text-[#1E293B] underline underline-offset-4">Kembali ke Manajemen Jadwal Piket</a>
         <h1 class="font-display text-2xl font-semibold text-[#1E293B] mt-2">Edit Jadwal Piket</h1>
     </div>
 
-    <form action="{{ route('pelatih.piket.update', $dutySchedule) }}" method="POST" class="bg-white rounded-2xl border border-slate-900/10 p-6 space-y-5">
+    <form action="{{ route('coach.duty_schedules.update', $dutySchedule) }}" method="POST" class="bg-white rounded-2xl border border-slate-900/10 p-6 space-y-5">
         @csrf
         @method('PUT')
 
@@ -27,7 +27,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
                 <label for="duty_type" class="block text-sm font-medium text-[#1E293B] mb-1">Jenis piket <span class="text-[#B71C1C]">*</span></label>
-                <select id="duty_type" name="duty_type" required class="w-full min-h-11 px-3 rounded-xl border border-slate-300 text-sm bg-white">
+                <select id="duty_type" name="duty_type" required data-duty-type-toggle class="w-full min-h-11 px-3 rounded-xl border border-slate-300 text-sm bg-white">
                     @foreach($dutyTypes as $val => $lbl)
                         <option value="{{ $val }}" @selected(old('duty_type', $dutySchedule->duty_type) === $val)>{{ $lbl }}</option>
                     @endforeach
@@ -39,14 +39,15 @@
             </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        @php $hideDutyTimes = old('duty_type', $dutySchedule->duty_type) === 'ceremony'; @endphp
+        <div data-duty-time-fields class="grid grid-cols-1 sm:grid-cols-2 gap-4 {{ $hideDutyTimes ? 'hidden' : '' }}">
             <div>
                 <label for="start_time" class="block text-sm font-medium text-[#1E293B] mb-1">Jam mulai</label>
-                <input type="time" id="start_time" name="start_time" value="{{ old('start_time', $dutySchedule->start_time ? substr($dutySchedule->start_time, 0, 5) : '') }}" class="w-full min-h-11 px-3 rounded-xl border border-slate-300 text-sm tabular-nums">
+                <input type="time" id="start_time" name="start_time" value="{{ old('start_time', $dutySchedule->start_time ? substr($dutySchedule->start_time, 0, 5) : '') }}" @disabled($hideDutyTimes) class="w-full min-h-11 px-3 rounded-xl border border-slate-300 text-sm tabular-nums">
             </div>
             <div>
                 <label for="end_time" class="block text-sm font-medium text-[#1E293B] mb-1">Jam selesai</label>
-                <input type="time" id="end_time" name="end_time" value="{{ old('end_time', $dutySchedule->end_time ? substr($dutySchedule->end_time, 0, 5) : '') }}" class="w-full min-h-11 px-3 rounded-xl border border-slate-300 text-sm tabular-nums">
+                <input type="time" id="end_time" name="end_time" value="{{ old('end_time', $dutySchedule->end_time ? substr($dutySchedule->end_time, 0, 5) : '') }}" @disabled($hideDutyTimes) class="w-full min-h-11 px-3 rounded-xl border border-slate-300 text-sm tabular-nums">
             </div>
         </div>
 
@@ -71,7 +72,7 @@
         </div>
 
         <div class="flex justify-end gap-3 pt-2">
-            <a href="{{ route('pelatih.piket.index') }}" class="min-h-11 inline-flex items-center px-4 rounded-xl border border-slate-900/15 text-sm font-medium text-slate-700 hover:bg-slate-50">Batal</a>
+            <a href="{{ route('coach.duty_schedules.index') }}" class="min-h-11 inline-flex items-center px-4 rounded-xl border border-slate-900/15 text-sm font-medium text-slate-700 hover:bg-slate-50">Batal</a>
             <button type="submit" class="min-h-11 px-5 rounded-xl bg-[#D32F2F] hover:bg-[#B71C1C] text-white text-sm font-medium rm-transition rm-btn">Simpan Perubahan</button>
         </div>
     </form>

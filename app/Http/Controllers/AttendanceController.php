@@ -10,11 +10,11 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
-class AbsensiController extends Controller
+class AttendanceController extends Controller
 {
     public function index(): View
     {
-        $sesiList = AttendanceSession::query()
+        $sessions = AttendanceSession::query()
             ->withCount([
                 'attendances as present_count' => fn ($q) => $q->where('status', 'present'),
                 'attendances as excused_count' => fn ($q) => $q->where('status', 'excused'),
@@ -24,12 +24,18 @@ class AbsensiController extends Controller
             ->latest('date')
             ->get();
 
-        $trashedSesi = AttendanceSession::onlyTrashed()->latest('deleted_at')->get();
+        $trashedSessions = AttendanceSession::onlyTrashed()->latest('deleted_at')->get();
         $activityTypes = AttendanceSession::defaultActivityTypes();
         $statusOptions = Attendance::statusOptions();
-        $murids = User::where('role', 'murid')->where('is_active', true)->orderBy('username')->get();
+        $students = User::where('role', 'murid')->where('is_active', true)->orderBy('username')->get(['id', 'username', 'grade_class']);
 
-        return view('pelatih.absensi.index', compact('sesiList', 'trashedSesi', 'activityTypes', 'statusOptions', 'murids'));
+        return view('pelatih.absensi.index', [
+            'sesiList' => $sessions,
+            'trashedSesi' => $trashedSessions,
+            'activityTypes' => $activityTypes,
+            'statusOptions' => $statusOptions,
+            'murids' => $students,
+        ]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -46,8 +52,8 @@ class AbsensiController extends Controller
             'notes.*' => ['nullable', 'string', 'max:255'],
         ]);
 
-        $sesi = DB::transaction(function () use ($validated, $request) {
-            $sesi = AttendanceSession::create([
+        $session = DB::transaction(function () use ($validated, $request) {
+            $session = AttendanceSession::create([
                 'activity_type' => $validated['activity_type'],
                 'activity_points' => $validated['activity_points'],
                 'session_name' => $validated['session_name'],
@@ -59,7 +65,7 @@ class AbsensiController extends Controller
             foreach ($validated['statuses'] ?? [] as $userId => $status) {
                 if (User::where('id', $userId)->where('role', 'murid')->exists()) {
                     Attendance::create([
-                        'session_id' => $sesi->id,
+                        'session_id' => $session->id,
                         'user_id' => $userId,
                         'status' => $status,
                         'notes' => $validated['notes'][$userId] ?? null,
@@ -68,24 +74,30 @@ class AbsensiController extends Controller
                 }
             }
 
-            return $sesi;
+            return $session;
         });
 
-        return redirect()->route('pelatih.absensi.edit', $sesi)->with('success', 'Sesi absensi berhasil disimpan.');
+        return redirect()->route('coach.attendances.edit', $session)->with('success', 'Sesi absensi berhasil disimpan.');
     }
 
-    public function edit(AttendanceSession $sesi): View
+    public function edit(AttendanceSession $session): View
     {
-        $sesi->load('attendances');
+        $session->load('attendances');
         $activityTypes = AttendanceSession::defaultActivityTypes();
         $statusOptions = Attendance::statusOptions();
-        $murids = User::where('role', 'murid')->where('is_active', true)->orderBy('username')->get();
-        $absensiMap = $sesi->attendances->keyBy('user_id');
+        $students = User::where('role', 'murid')->where('is_active', true)->orderBy('username')->get(['id', 'username', 'grade_class']);
+        $attendanceMap = $session->attendances->keyBy('user_id');
 
-        return view('pelatih.absensi.edit', compact('sesi', 'activityTypes', 'statusOptions', 'murids', 'absensiMap'));
+        return view('pelatih.absensi.edit', [
+            'sesi' => $session,
+            'activityTypes' => $activityTypes,
+            'statusOptions' => $statusOptions,
+            'murids' => $students,
+            'absensiMap' => $attendanceMap,
+        ]);
     }
 
-    public function update(Request $request, AttendanceSession $sesi): RedirectResponse
+    public function update(Request $request, AttendanceSession $session): RedirectResponse
     {
         $validated = $request->validate([
             'activity_type' => ['required', 'string', 'max:100'],
@@ -99,8 +111,8 @@ class AbsensiController extends Controller
             'notes.*' => ['nullable', 'string', 'max:255'],
         ]);
 
-        DB::transaction(function () use ($sesi, $validated) {
-            $sesi->update([
+        DB::transaction(function () use ($session, $validated) {
+            $session->update([
                 'activity_type' => $validated['activity_type'],
                 'activity_points' => $validated['activity_points'],
                 'session_name' => $validated['session_name'],
@@ -111,7 +123,7 @@ class AbsensiController extends Controller
             foreach ($validated['statuses'] ?? [] as $userId => $status) {
                 if (User::where('id', $userId)->where('role', 'murid')->exists()) {
                     Attendance::updateOrCreate(
-                        ['session_id' => $sesi->id, 'user_id' => $userId],
+                        ['session_id' => $session->id, 'user_id' => $userId],
                         [
                             'status' => $status,
                             'notes' => $validated['notes'][$userId] ?? null,
@@ -122,41 +134,44 @@ class AbsensiController extends Controller
             }
         });
 
-        return redirect()->route('pelatih.absensi.index')->with('success', 'Data absensi berhasil diperbarui.');
+        return redirect()->route('coach.attendances.index')->with('success', 'Data absensi berhasil diperbarui.');
     }
 
-    public function destroy(AttendanceSession $sesi): RedirectResponse
+    public function destroy(AttendanceSession $session): RedirectResponse
     {
-        $sesi->delete();
+        $session->delete();
 
-        return redirect()->route('pelatih.absensi.index')->with('success', 'Sesi absensi dihapus sementara dan dapat dipulihkan.');
+        return redirect()->route('coach.attendances.index')->with('success', 'Sesi absensi dihapus sementara dan dapat dipulihkan.');
     }
 
     public function restore(int $id): RedirectResponse
     {
-        $sesi = AttendanceSession::onlyTrashed()->findOrFail($id);
-        $sesi->restore();
+        $session = AttendanceSession::onlyTrashed()->findOrFail($id);
+        $session->restore();
 
-        return redirect()->route('pelatih.absensi.index')->with('success', 'Sesi absensi berhasil dipulihkan.');
+        return redirect()->route('coach.attendances.index')->with('success', 'Sesi absensi berhasil dipulihkan.');
     }
 
-    public function muridIndex(Request $request): View
+    public function studentIndex(Request $request): View
     {
         $user = $request->user();
-        $riwayat = Attendance::with('session')
+        $records = Attendance::with('session:id,activity_type,activity_points,session_name,date')
             ->whereHas('session')
             ->where('user_id', $user->id)
             ->latest('recorded_at')
             ->get();
 
         $summary = [
-            'present' => $riwayat->where('status', 'present')->count(),
-            'excused' => $riwayat->where('status', 'excused')->count(),
-            'sick' => $riwayat->where('status', 'sick')->count(),
-            'absent' => $riwayat->where('status', 'absent')->count(),
-            'points' => $riwayat->where('status', 'present')->sum(fn ($item) => $item->session->activity_points ?? 0),
+            'present' => $records->where('status', 'present')->count(),
+            'excused' => $records->where('status', 'excused')->count(),
+            'sick' => $records->where('status', 'sick')->count(),
+            'absent' => $records->where('status', 'absent')->count(),
+            'points' => $records->where('status', 'present')->sum(fn ($item) => $item->session->activity_points ?? 0),
         ];
 
-        return view('murid.absensi', compact('riwayat', 'summary'));
+        return view('murid.absensi', [
+            'riwayat' => $records,
+            'summary' => $summary,
+        ]);
     }
 }
